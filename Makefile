@@ -1,161 +1,158 @@
-# Data API Tester - Makefile
-.PHONY: help build up down test test-smoke test-rest test-graphql logs clean shell quick validate examples
+# NLP3 Makefile
+
+.PHONY: help install test test-unit test-e2e test-all clean lint format examples
 
 # Default target
 help:
-	@echo "╔═══════════════════════════════════════════════════════════╗"
-	@echo "║           Data API Tester - Available Commands            ║"
-	@echo "╠═══════════════════════════════════════════════════════════╣"
-	@echo "║  make build        - Build all Docker images              ║"
-	@echo "║  make up           - Start all services                   ║"
-	@echo "║  make down         - Stop all services                    ║"
-	@echo "║  make test         - Run all API tests                    ║"
-	@echo "║  make test-smoke   - Run smoke tests only                 ║"
-	@echo "║  make test-rest    - Run REST API tests only              ║"
-	@echo "║  make test-graphql - Run GraphQL tests only               ║"
-	@echo "║  make logs         - View service logs                    ║"
-	@echo "║  make shell        - Open shell in tester container       ║"
-	@echo "║  make clean        - Remove containers and volumes        ║"
-	@echo "║  make quick URL=   - Quick test a single URL              ║"
-	@echo "║  make examples     - Run all example scripts               ║"
-	@echo "╚═══════════════════════════════════════════════════════════╝"
+	@echo "NLP3 - Universal Context Navigator"
+	@echo ""
+	@echo "Available targets:"
+	@echo "  install     - Install dependencies"
+	@echo "  test        - Run tests"
+	@echo "  test-unit   - Run unit tests"
+	@echo "  test-e2e    - Run end-to-end tests"
+	@echo "  test-all    - Run all tests"
+	@echo "  clean       - Clean build artifacts"
+	@echo "  lint        - Run linting"
+	@echo "  format      - Format code"
+	@echo "  examples    - Run examples"
+	@echo "  help        - Show this help"
 
-# Build all images
-build:
-	docker-compose build
+# Installation
+install:
+	pip install -e ".[dev]"
+	pip install -e ".[test]"
 
-# Start services
-up:
-	docker-compose up -d
-	@echo "Waiting for services to be ready..."
-	@sleep 5
-	@echo "Services started!"
-	@echo "  REST API:    http://localhost:3000"
-	@echo "  GraphQL:     http://localhost:4000"
-	@echo "  JSON Server: http://localhost:3001"
-	@echo "  WebSocket:   ws://localhost:8765"
-	@echo "  SOAP:        http://localhost:8080"
-	@echo "  Results:     http://localhost:8888"
-
-# Stop services
-down:
-	docker-compose down
-
-# Run all tests
+# Testing
 test:
-	docker-compose run --rm api-tester run --config config/test-config.yaml
-
-# Run smoke tests
-test-smoke:
-	docker-compose run --rm api-tester run --tags smoke
-
-# Run REST tests
-test-rest:
-	docker-compose run --rm api-tester run --tags rest
-
-# Run GraphQL tests
-test-graphql:
-	docker-compose run --rm api-tester run --tags graphql
-
-# Run tests with HTML report
-test-report:
-	docker-compose run --rm api-tester run --output /app/results/report.html --format html
-	@echo "Report saved to results/report.html"
-
-# Run tests with JSON output
-test-json:
-	docker-compose run --rm api-tester run --output /app/results/report.json --format json
-	@echo "Report saved to results/report.json"
-
-# View logs
-logs:
-	docker-compose logs -f
-
-# View specific service logs
-logs-%:
-	docker-compose logs -f $*
-
-# Open shell in tester container
-shell:
-	docker-compose run --rm api-tester shell
-
-# Quick test a URL
-quick:
-ifndef URL
-	@echo "Usage: make quick URL=http://example.com/api/health"
-else
-	docker-compose run --rm api-tester quick $(URL)
-endif
-
-# Validate a file
-validate:
-ifndef FILE
-	@echo "Usage: make validate FILE=data.json SCHEMA=schemas/user.json"
-else
-ifndef SCHEMA
-	@echo "Usage: make validate FILE=data.json SCHEMA=schemas/user.json"
-else
-	docker-compose run --rm api-tester validate $(FILE) $(SCHEMA)
-endif
-endif
-
-# Clean up
-clean:
-	docker-compose down -v --remove-orphans
-	rm -rf results/*.json results/*.html
-	@echo "Cleaned up containers, volumes, and results"
-
-# Rebuild and restart
-restart: down build up
-
-# Run Python unit tests (local)
-pytest:
 	pytest tests/ -v
 
-# Run Python unit tests with coverage
-pytest-cov:
-	pytest tests/ -v --cov=src --cov-report=html
+test-unit:
+	pytest tests/test_unit/ -v
 
-# Check service health
-health:
-	@echo "Checking services..."
-	@curl -sf http://localhost:3000/health && echo "✓ REST API OK" || echo "✗ REST API FAILED"
-	@curl -sf http://localhost:4000/.well-known/apollo/server-health 2>/dev/null && echo "✓ GraphQL OK" || echo "✗ GraphQL FAILED"
-	@curl -sf http://localhost:3001/profile && echo "✓ JSON Server OK" || echo "✗ JSON Server FAILED"
-	@curl -sf http://localhost:8080/health && echo "✓ SOAP OK" || echo "✗ SOAP FAILED"
+test-e2e:
+	pytest tests/test_e2e.py -v -s
 
-# Development: watch and run tests
-dev:
-	docker-compose up -d
-	@echo "Development mode - services running"
-	@echo "Run 'make test' to execute tests"
+test-all:
+	pytest tests/ -v --tb=short
 
-# Run all examples
+# Code quality
+lint:
+	ruff check src/ tests/
+	ruff format --check src/ tests/
+	mypy src/
+
+format:
+	ruff format src/ tests/
+	black src/ tests/
+
+# Examples
 examples:
-	@echo "=== Running All Examples ==="
-	@echo "Starting services..."
-	docker-compose up -d
-	@sleep 5
-	@echo ""
-	@echo "=== REST API Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.rest.basic_rest
-	@echo ""
-	@echo "=== GraphQL Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.graphql.basic_graphql
-	@echo ""
-	@echo "=== WebSocket Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.websocket.basic_websocket
-	@echo ""
-	@echo "=== File-based Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.file.basic_file
-	@echo ""
-	@echo "=== Tree Navigation Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.tree.tree_navigation
-	@echo ""
-	@echo "=== Validation Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.validation.validation_examples
-	@echo ""
-	@echo "=== Advanced Combined Examples ==="
-	docker-compose run --rm --entrypoint python api-tester -m examples.combined.advanced_examples
-	@echo ""
-	@echo "=== All Examples Complete ==="
+	python3 examples/run_examples.py
+
+# Development
+dev:
+	python3 -m nlp3 --help
+
+# Documentation
+docs:
+	@echo "Documentation available at:"
+	@echo "  - README.md"
+	@echo "  - examples/nlp3_examples.md"
+	@echo "  - examples/README.md"
+
+# Cleanup
+clean:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	find . -type d -name "*.egg-info" -exec rm -rf {} +
+	find . -type f -name "*.pyc" -delete
+	find . -type f -name "*.pyo" -delete
+	rm -rf build/
+	rm -rf dist/
+	rm -rf .coverage
+	rm -rf htmlcov/
+	rm -rf .pytest_cache/
+	rm -rf .mypy_cache/
+
+# Quick test
+quick-test:
+	@echo "Running quick tests..."
+	python3 -c "from src.nlp3 import NLPEngine; print('NLP3 import successful')"
+	python3 -c "from src.nlp3.cli import app; print('CLI import successful')"
+	python3 -m nlp3 --help | head -5
+
+# Build distribution
+build:
+	python -m build
+
+# Install in development mode
+dev-install:
+	pip install -e .
+
+# Run specific test
+test-specific:
+	@if [ -z "$(TEST)" ]; then \
+		echo "Usage: make test-specific TEST=test_name"; \
+		exit 1; \
+	fi
+	pytest tests/$(TEST).py -v
+
+# Check dependencies
+check-deps:
+	pip check
+
+# Run with coverage
+coverage:
+	pytest --cov=src/nlp3 --cov-report=html tests/
+	@echo "Coverage report generated in htmlcov/"
+
+# Docker
+docker-build:
+	docker build -t nlp3 .
+
+docker-run:
+	docker run --rm -v $(PWD):/app nlp3
+
+# Performance test
+perf-test:
+	python3 -m timeit -n 10 "python3 -m nlp3 query 'znajdź pliki .py' ./src"
+
+# Generate requirements
+requirements:
+	pip freeze > requirements.txt
+
+# Security scan
+security:
+	bandit -r src/ tests/
+
+# Database migrations (if needed)
+migrate:
+	@echo "No migrations needed for NLP3"
+
+# Seed data (if needed)
+seed:
+	@echo "No data seeding needed for NLP3"
+
+# Backup
+backup:
+	@echo "Creating backup..."
+	tar -czf nlp3-backup-$(shell date +%Y%m%d).tar.gz \
+		--exclude='.git' \
+		--exclude='__pycache__' \
+		--exclude='*.pyc' \
+		--exclude='.pytest_cache' \
+		--exclude='htmlcov' \
+	.
+
+# Restore from backup
+restore:
+	@echo "Restore from backup (latest):"
+	@ls -1t nlp3-backup-*.tar.gz | head -1 | xargs tar -xzf
+
+# Version info
+version:
+	@echo "NLP3 version:"
+	python3 -c "from src.nlp3 import __version__; print(__version__)"
+
+# Check if all tests pass before commit
+pre-commit: test-all lint

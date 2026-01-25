@@ -11,7 +11,7 @@ from datetime import datetime
 
 from .core import TreeNavigator, TreeNode, NodeType
 from .nlp import NLPEngine
-from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HTMLAdapter, RESTAdapter
+from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HTMLAdapter, RESTAdapter, CodeTreeAdapter
 from .output.html import HTMLRenderer
 from .output.yaml import YAMLRenderer
 from .output.csv import CSVRenderer
@@ -101,6 +101,7 @@ def create_navigator() -> TreeNavigator:
     """Create and configure TreeNavigator with adapters"""
     navigator = TreeNavigator()
     # Order matters - more specific adapters first
+    navigator.register_adapter(CodeTreeAdapter())  # Code analysis adapter
     navigator.register_adapter(RESTAdapter())  # Most specific for URLs
     navigator.register_adapter(HTMLAdapter())  # HTML files
     navigator.register_adapter(JsonAdapter())  # JSON files
@@ -124,7 +125,9 @@ def query(
         try:
             # Parse query
             parsed_query = nlp_engine.parse_query(query_text)
-            console.print(f"[dim]Parsed intent: {parsed_query.intent.type.value}[/dim]")
+            # Only show parsed intent in debug mode or for specific formats
+            if format_output in ["tree", "table"]:
+                console.print(f"[dim]Parsed intent: {parsed_query.intent.type.value}[/dim]")
             
             # Determine source type
             # First try to parse as JSON, then check if it's a file path
@@ -152,9 +155,9 @@ def query(
                     console.print("[yellow]No results found[/yellow]")
             elif format_output == "json":
                 import json
-                output = []
+                nodes = []
                 for node in results:
-                    output.append({
+                    nodes.append({
                         "name": node.name,
                         "path": node.path,
                         "type": node.node_type.value,
@@ -164,6 +167,14 @@ def query(
                             "mime_type": node.metadata.mime_type,
                         }
                     })
+                output = {
+                    "metadata": {
+                        "query": query_text,
+                        "total_results": len(nodes),
+                        "timestamp": datetime.now().isoformat()
+                    },
+                    "nodes": nodes
+                }
                 console.print(json.dumps(output, indent=2))
             elif format_output == "html":
                 html_content = HTMLRenderer.render_tree(results, f"Query: '{query_text}'")

@@ -9,6 +9,15 @@ from .spell_check import NLP3SpellChecker, SpellSuggestion
 
 class IntentType(Enum):
     """Types of navigation intents"""
+    # Code-specific intents (higher priority)
+    CODE_SEARCH = "code_search"
+    FUNCTION_ANALYSIS = "function_analysis"
+    SECURITY_SCAN = "security_scan"
+    DEPENDENCY_ANALYSIS = "dependency_analysis"
+    METRICS = "metrics"
+    REFACTOR = "refactor"
+    DEBUG = "debug"
+    # General intents (lower priority)
     FIND = "find"
     LIST = "list"
     FILTER = "filter"
@@ -32,6 +41,22 @@ class PredicateType(Enum):
     ATTRIBUTE = "attribute"
     STATUS = "status"
     XPATH = "xpath"
+    # Code-specific predicates
+    LANGUAGE = "language"
+    FUNCTION = "function"
+    CLASS_NAME = "class_name"
+    METHOD = "method"
+    VARIABLE = "variable"
+    IMPORT = "import"
+    DECORATOR = "decorator"
+    CALL = "call"
+    ASYNC = "async"
+    TEST = "test"
+    DOCUMENTATION = "documentation"
+    COMMENT = "comment"
+    PATTERN = "pattern"
+    COMPLEXITY = "complexity"
+    DEPENDENCY = "dependency"
 
 
 @dataclass
@@ -97,13 +122,45 @@ class NLPEngine:
                 r"(drzewo|struktura|tree|structure)",
                 r".*(drzewo|tree|struktura|structure).+",
             ],
+            # Code-specific intent patterns
+            IntentType.CODE_SEARCH: [
+                r"(znajdź funkcję|znajdź funkcji|wyszukaj kod|search code|pokaż funkcje|show functions)",
+                r".*(funkcja|funkcję|funkcji|function|kod|code).*(znajdź|wyszukaj|pokaż|find|search|show).+",
+                r".*(znajdź|wyszukaj|pokaż|find|search|show).*(funkcja|funkcję|funkcji|function|kod|code).+",
+            ],
+            IntentType.FUNCTION_ANALYSIS: [
+                r"(analizuj funkcję|analyze function|co robi|what does|jak działa|how does)",
+                r".*(analiza|analysis|działanie|behavior|logika|logic).+(funkcji|function).+",
+            ],
+            IntentType.SECURITY_SCAN: [
+                r"(bezpieczeństwo|security|eval|exec|wyciek|leak|atak|attack)",
+                r".*(bezpieczeństwo|security|vulnerability|zagrożenie|threat).+",
+            ],
+            IntentType.DEPENDENCY_ANALYSIS: [
+                r"(zależności|dependencies|importy|imports|wywołania|calls)",
+                r".*(zależności|dependencies|importy|imports).+",
+            ],
+            IntentType.METRICS: [
+                r"(metryki|metrics|statystyki|statistics|liczba|count)",
+                r".*(metryki|metrics|statystyki|statistics).+",
+            ],
+            IntentType.REFACTOR: [
+                r"(refaktoryzacja|refactor|przenieś|move|zmień|change)",
+                r".*(refaktoryzacja|refactor|popraw|improve).+",
+            ],
+            IntentType.DEBUG: [
+                r"(debug|debugowanie|błąd|error|problem|issue)",
+                r".*(debug|błąd|error|problem|issue).+",
+            ],
         }
         
         self._predicate_patterns = {
             PredicateType.SIZE: [
-                r"(większe niż|larger than|>)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
-                r"(mniejsze niż|smaller than|<)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
-                r"(o rozmiarze|of size|=)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(większe niż|larger than|>)(\s+)(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(mniejsze niż|smaller than|<)(\s+)(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(o rozmiarze|of size|=)(\s+)(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(między|between)\s+(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?\s+(a|and)\s+(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(od|from)\s+(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?\s+(do|to)\s+(\d+(?:\.\d+)?)(\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
             ],
             PredicateType.NAME: [
                 r"(nazwane|o nazwie|named|called)(\s+)([\"']?[^\"'\s]+[\"']?)",
@@ -122,9 +179,10 @@ class NLPEngine:
                 r".*(ostatnich|last)(\s+)(\d+)(\s+)(dni|days|tygodniach|weeks|miesiącach|months)",
             ],
             PredicateType.EXTENSION: [
-                r".*\.(\w+)(\s+)(pliki|files)",
+                r"(\.)(\w+)(\s+)(pliki|files)",
                 r"(pliki|files)(\s+)(\.)(\w+)",
                 r".*\.(\w+)(\s+)?$",
+                r"(pliki|files)(\s+)(\w+)(\s+)?$",
             ],
             PredicateType.TAG: [
                 r"(tag|znacznik)(\s+)(\w+)",
@@ -146,6 +204,59 @@ class NLPEngine:
             PredicateType.STATUS: [
                 r"(status)(\s+)(\d+)",
                 r".*(status)(\s+)(\d+)",
+            ],
+            # Code-specific predicate patterns
+            PredicateType.LANGUAGE: [
+                r"(język|language)(\s+)(python|java|javascript|go|js|ts)",
+                r".*(python|java|javascript|go|js|ts)(\s+)(kod|code)?",
+            ],
+            PredicateType.FUNCTION: [
+                r"(funkcja|funkcję|funkcji|function)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*(def|function)(\s+)([\w\-]+)",
+            ],
+            PredicateType.CLASS_NAME: [
+                r"(klasa|class)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*(class)(\s+)([\w\-]+)",
+            ],
+            PredicateType.METHOD: [
+                r"(metoda|method)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*(method)(\s+)([\w\-]+)",
+            ],
+            PredicateType.IMPORT: [
+                r"(import|from)(\s+)([\"']?[\w\.\-]+[\"']?)",
+                r".*(import|from)(\s+)([\w\.\-]+)",
+            ],
+            PredicateType.DECORATOR: [
+                r"(dekorator|decorator)(\s+)(@[\w\.\-]+)",
+                r".*@([\w\.\-]+)",
+            ],
+            PredicateType.CALL: [
+                r"(wywołanie|call)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*(wywołuje|calls)(\s+)([\w\-]+)",
+            ],
+            PredicateType.ASYNC: [
+                r"(asynchroniczny|async|await)",
+                r".*(async|await).+",
+            ],
+            PredicateType.TEST: [
+                r"(test|testy|tests)",
+                r".*(test|tests).+",
+            ],
+            PredicateType.DOCUMENTATION: [
+                r"(dokumentacja|documentation|docstring|komentarz|comment)",
+                r".*(doc|documentation|comment).+",
+            ],
+            PredicateType.PATTERN: [
+                r"(wzorzec|pattern)(\s+)([\"']?[^\"'\s]+[\"']?)",
+                r".*(regex|pattern).+",
+            ],
+            PredicateType.COMPLEXITY: [
+                r"(złożoność|complexity)(\s+)(wysoka|niska|high|low)",
+                r".*(complexity).+",
+            ],
+            PredicateType.DEPENDENCY: [
+                r"(zależność|dependency)(\s+)([\"']?[\w\.\-]+[\"']?)",
+                r".*(dependency|dependencies).+",
             ],
         }
     
@@ -213,7 +324,16 @@ class NLPEngine:
                     if predicate:
                         predicates.append(predicate)
         
-        return predicates
+        # Deduplicate predicates (same type, operator, and value)
+        unique_predicates = []
+        seen = set()
+        for pred in predicates:
+            key = (pred.type.value, pred.operator, str(pred.value))
+            if key not in seen:
+                seen.add(key)
+                unique_predicates.append(pred)
+        
+        return unique_predicates
     
     def _parse_predicate_match(self, pred_type: PredicateType, match: re.Match, original_query: str) -> Optional[Predicate]:
         """Parse individual predicate match"""
@@ -221,15 +341,48 @@ class NLPEngine:
         
         if pred_type == PredicateType.SIZE:
             if len(groups) >= 3:
-                operator = ">" if "większe" in match.group(0) or "larger" in match.group(0) else "<" if "mniejsze" in match.group(0) or "smaller" in match.group(0) else "="
-                value = float(groups[2])
-                unit = groups[3] if len(groups) > 3 and groups[3] else "B"
+                # Check for range predicates (między X a Y, od X do Y)
+                if "między" in match.group(0) or "between" in match.group(0) and len(groups) >= 7:
+                    # Range predicate: między X a Y
+                    value1 = float(groups[1])
+                    unit1 = groups[3] if len(groups) > 3 and groups[3] else "B"
+                    value2 = float(groups[5]) if len(groups) > 5 else 0
+                    unit2 = groups[7] if len(groups) > 7 and groups[7] else unit1
+                    
+                    # Convert to bytes
+                    multiplier = {"B": 1, "b": 1, "KB": 1024, "kb": 1024, "MB": 1024**2, "mb": 1024**2, "GB": 1024**3, "gb": 1024**3, "TB": 1024**4, "tb": 1024**4}
+                    value1_bytes = value1 * multiplier.get(unit1.upper(), 1)
+                    value2_bytes = value2 * multiplier.get(unit2.upper(), 1)
+                    
+                    # Create range predicate
+                    return Predicate(type=pred_type, operator="range", value=(value1_bytes, value2_bytes), confidence=0.8)
                 
-                # Convert to bytes
-                multiplier = {"B": 1, "b": 1, "KB": 1024, "kb": 1024, "MB": 1024**2, "mb": 1024**2, "GB": 1024**3, "gb": 1024**3, "TB": 1024**4, "tb": 1024**4}
-                value_bytes = value * multiplier.get(unit.upper(), 1)
+                elif ("od" in match.group(0) or "from" in match.group(0)) and len(groups) >= 7:
+                    # Range predicate: od X do Y
+                    value1 = float(groups[1])
+                    unit1 = groups[3] if len(groups) > 3 and groups[3] else "B"
+                    value2 = float(groups[5]) if len(groups) > 5 else 0
+                    unit2 = groups[7] if len(groups) > 7 and groups[7] else unit1
+                    
+                    # Convert to bytes
+                    multiplier = {"B": 1, "b": 1, "KB": 1024, "kb": 1024, "MB": 1024**2, "mb": 1024**2, "GB": 1024**3, "gb": 1024**3, "TB": 1024**4, "tb": 1024**4}
+                    value1_bytes = value1 * multiplier.get(unit1.upper(), 1)
+                    value2_bytes = value2 * multiplier.get(unit2.upper(), 1)
+                    
+                    # Create range predicate
+                    return Predicate(type=pred_type, operator="range", value=(value1_bytes, value2_bytes), confidence=0.8)
                 
-                return Predicate(type=pred_type, operator=operator, value=value_bytes, confidence=0.8)
+                else:
+                    # Single value predicate
+                    operator = ">" if "większe" in match.group(0) or "larger" in match.group(0) else "<" if "mniejsze" in match.group(0) or "smaller" in match.group(0) else "="
+                    value = float(groups[2])
+                    unit = groups[3] if len(groups) > 3 and groups[3] else "B"
+                    
+                    # Convert to bytes
+                    multiplier = {"B": 1, "b": 1, "KB": 1024, "kb": 1024, "MB": 1024**2, "mb": 1024**2, "GB": 1024**3, "gb": 1024**3, "TB": 1024**4, "tb": 1024**4}
+                    value_bytes = value * multiplier.get(unit.upper(), 1)
+                    
+                    return Predicate(type=pred_type, operator=operator, value=value_bytes, confidence=0.8)
         
         elif pred_type == PredicateType.NAME:
             if len(groups) >= 3:
@@ -259,12 +412,16 @@ class NLPEngine:
             if len(groups) >= 1:
                 # Try different group positions based on pattern
                 ext = None
-                if groups[0]:  # First pattern group (.*\.(\w+))
-                    ext = groups[0]
+                if groups[0] == '.' and len(groups) >= 2 and groups[1]:  # First pattern group (\.)(\w+)
+                    ext = groups[1]
                 elif len(groups) >= 4 and groups[3]:  # Second pattern group (pliki .(\w+))
                     ext = groups[3]
+                elif len(groups) >= 3 and groups[2]:  # Fourth pattern group (pliki (\w+))
+                    ext = groups[2]
+                elif groups[0] and groups[0] != '.':  # Third pattern group (.*\.(\w+))
+                    ext = groups[0]
                 
-                if ext and ext != '.' and ext not in ['pliki', 'files']:
+                if ext and ext not in ['pliki', 'files']:
                     return Predicate(type=pred_type, operator="=", value=f".{ext}", confidence=0.8)
         
         elif pred_type == PredicateType.TAG:

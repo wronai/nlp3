@@ -48,23 +48,23 @@ def main():
     
     examples = [
         # 📁 System plików (10 przykładów)
-        ("nlp3 query \"znajdź pliki .py\" ../src", "Podstawowe wyszukiwanie plików Python"),
-        ("nlp3 query \"pliki większe niż 10KB\" ../docs", "Filtrowanie po rozmiarze"),
-        ("nlp3 query \"pliki mniejsze niż 1KB\" ../src", "Pliki mniejsze niż 1KB"),
-        ("nlp3 query \"pliki zmodyfikowane w ostatnim tygodniu\" ../src", "Filtrowanie po dacie"),
-        ("nlp3 query \"pliki z nazwą config\" ../src", "Filtrowanie po nazwie"),
-        ("nlp3 query \"pliki zawierające test\" ../tests", "Pliki zawierające 'test'"),
-        ("nlp3 explore ../src --depth 2 --format tree", "Eksploracja w formacie drzewa"),
-        ("nlp3 explore ../docs --depth 2 --format table", "Eksploracja w formacie tabeli"),
-        ("nlp3 inspect ../src --depth 2", "Inspekcja katalogu"),
+        ("nlp3 query \"znajdź pliki .py\" ./src", "Podstawowe wyszukiwanie plików Python"),
+        ("nlp3 query \"pliki większe niż 10KB\" ./docs", "Filtrowanie po rozmiarze"),
+        ("nlp3 query \"pliki mniejsze niż 1KB\" ./src", "Pliki mniejsze niż 1KB"),
+        ("nlp3 query \"pliki zmodyfikowane w ostatnim tygodniu\" ./src", "Filtrowanie po dacie"),
+        ("nlp3 query \"pliki z nazwą config\" ./src", "Filtrowanie po nazwie"),
+        ("nlp3 query \"pliki zawierające test\" ./tests", "Pliki zawierające 'test'"),
+        ("nlp3 explore ./src --depth 2 --format tree", "Eksploracja w formacie drzewa"),
+        ("nlp3 explore ./docs --depth 2 --format table", "Eksploracja w formacie tabeli"),
+        ("nlp3 inspect ./src --depth 2", "Inspekcja katalogu"),
         ("nlp3 parse \"znajdź pliki python większe niż 5KB\"", "Analiza zapytania NLP"),
         
         # 🌐 HTML i dokumenty (5 przykładów)
-        ("nlp3 query \"znajdź tag h1\" ../docs/index.html", "Nawigacja po HTML - nagłówki"),
-        ("nlp3 query \"znajdź class navigation\" ../docs/index.html", "Elementy z klasą CSS"),
-        ("nlp3 query \"znajdź id main-content\" ../docs/index.html", "Elementy z ID"),
-        ("nlp3 query \"znajdź tag a\" ../docs/index.html", "Wyszukiwanie linków"),
-        ("nlp3 inspect ../docs/index.html --depth 2", "Inspekcja pliku HTML"),
+        ("nlp3 query \"znajdź tag h1\" ./docs/index.html", "Nawigacja po HTML - nagłówki"),
+        ("nlp3 query \"znajdź class navigation\" ./docs/index.html", "Elementy z klasą CSS"),
+        ("nlp3 query \"znajdź id main-content\" ./docs/index.html", "Elementy z ID"),
+        ("nlp3 query \"znajdź tag a\" ./docs/index.html", "Wyszukiwanie linków"),
+        ("nlp3 inspect ./docs/index.html --depth 2", "Inspekcja pliku HTML"),
         
         # 🚀 REST API (5 przykładów)
         ("nlp3 query \"znajdź status\" https://httpbin.org/status/200", "Status HTTP 200"),
@@ -74,18 +74,18 @@ def main():
         ("nlp3 inspect https://httpbin.org/json --depth 2", "Inspekcja odpowiedzi API"),
         
         # 📄 Formaty wyjściowe (5 przykładów)
-        ("nlp3 query \"znajdź pliki .py\" ../src --format json", "Format JSON"),
-        ("nlp3 query \"znajdź pliki .py\" ../src --format yaml", "Format YAML"),
-        ("nlp3 query \"znajdź pliki .py\" ../src --format csv", "Format CSV"),
-        ("nlp3 query \"znajdź pliki .py\" ../src --format markdown", "Format Markdown"),
-        ("nlp3 query \"znajdź pliki .py\" ../src --format xml", "Format XML"),
+        ("nlp3 query \"znajdź pliki .py\" ./src --format json", "Format JSON"),
+        ("nlp3 query \"znajdź pliki .py\" ./src --format yaml", "Format YAML"),
+        ("nlp3 query \"znajdź pliki .py\" ./src --format csv", "Format CSV"),
+        ("nlp3 query \"znajdź pliki .py\" ./src --format markdown", "Format Markdown"),
+        ("nlp3 query \"znajdź pliki .py\" ./src --format xml", "Format XML"),
         
         # 🎯 Praktyczne scenariusze (5 przykładów)
-        ("nlp3 query \"znajdź __init__.py\" ../src", "Analiza projektu Python - moduły"),
-        ("nlp3 query \"znajdź readme\" .. --preload", "Pliki dokumentacji"),
-        ("nlp3 query \"znajdź config\" ../src --preload", "Pliki konfiguracyjne"),
-        ("nlp3 query \"znajdź tag code\" ../docs/index.html", "Przykłady kodu w dokumentacji"),
-        ("nlp3 query \"znajdź tag table\" ../docs/index.html", "Tabele w dokumentacji"),
+        ("nlp3 query \"znajdź __init__.py\" ./src", "Analiza projektu Python - moduły"),
+        ("nlp3 query \"znajdź readme\" . --preload", "Pliki dokumentacji"),
+        ("nlp3 query \"znajdź config\" ./src --preload", "Pliki konfiguracyjne"),
+        ("nlp3 query \"znajdź tag code\" ./docs/index.html", "Przykłady kodu w dokumentacji"),
+        ("nlp3 query \"znajdź tag table\" ./docs/index.html", "Tabele w dokumentacji"),
     ]
     
     success_count = 0

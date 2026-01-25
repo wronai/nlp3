@@ -11,6 +11,25 @@ from src.nlp3.adapters import FilesystemAdapter, JsonAdapter
 from src.nlp3.nlp import NLPEngine, IntentType, PredicateType
 
 
+@pytest.fixture
+def temp_dir():
+    """Create temporary directory with test files"""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        
+        # Create test files
+        (tmp_path / "test.py").write_text("print('hello')")
+        (tmp_path / "data.json").write_text('{"key": "value"}')
+        (tmp_path / "readme.md").write_text("# Test")
+        
+        # Create subdirectory
+        subdir = tmp_path / "subdir"
+        subdir.mkdir()
+        (subdir / "nested.txt").write_text("nested content")
+        
+        yield tmp_path
+
+
 class TestNLPEngine:
     """Test NLP engine functionality"""
     
@@ -83,24 +102,6 @@ class TestNLPEngine:
 
 class TestFilesystemAdapter:
     """Test filesystem adapter"""
-    
-    @pytest.fixture
-    def temp_dir(self):
-        """Create temporary directory with test files"""
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            tmp_path = Path(tmp_dir)
-            
-            # Create test files
-            (tmp_path / "test.py").write_text("print('hello')")
-            (tmp_path / "data.json").write_text('{"key": "value"}')
-            (tmp_path / "readme.md").write_text("# Test")
-            
-            # Create subdirectory
-            subdir = tmp_path / "subdir"
-            subdir.mkdir()
-            (subdir / "nested.txt").write_text("nested content")
-            
-            yield tmp_path
     
     def test_adapter_supports_path(self, temp_dir):
         """Test adapter supports filesystem paths"""

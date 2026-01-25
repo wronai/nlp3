@@ -228,6 +228,11 @@ class TreeNavigator:
                 elif predicate.operator == "=":
                     if node.metadata.size != predicate.value:
                         return False
+                elif predicate.operator == "range":
+                    # Check if size is within range
+                    min_size, max_size = predicate.value
+                    if not (min_size <= node.metadata.size <= max_size):
+                        return False
             
             elif predicate.type == PredicateType.MODIFIED:
                 # Check modification time

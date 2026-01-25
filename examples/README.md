@@ -1,222 +1,274 @@
-# Data API Tester - Examples
+# NLP3 - Examples
 
-Comprehensive examples demonstrating various data source testing scenarios.
+Przykłady demonstrujące możliwości NLP3 - Universal Context Navigator.
 
 ## 📁 Directory Structure
 
 ```
 examples/
-├── rest/                    # REST API examples
-│   └── basic_rest.py        # GET, POST, PUT, DELETE, pagination, errors
-│
-├── graphql/                 # GraphQL API examples
-│   └── basic_graphql.py     # Queries, mutations, variables, nested data
-│
-├── websocket/               # WebSocket examples
-│   └── basic_websocket.py   # Echo, pub/sub, broadcast, chat simulation
-│
-├── file/                    # File-based data examples
-│   └── basic_file.py        # JSON, YAML, XML, validation
-│
-├── tree/                    # Tree navigation examples
-│   └── tree_navigation.py   # Building, searching, OpenAPI navigation
-│
-├── validation/              # Validation examples
-│   └── validation_examples.py # Schema, custom validators, patterns
-│
-└── combined/                # Advanced combined examples
-    └── advanced_examples.py # Multi-source, CI/CD, performance
+├── nlp3_examples.md         # 30 przykładowych komend NLP3
+├── run_examples.py         # Skrypt do uruchamiania wszystkich przykładów
+└── README.md              # Ten plik
 ```
 
 ## 🚀 Quick Start
 
 ```bash
-# Make sure services are running
-docker-compose up -d
+# Uruchom wszystkie 30 przykładów
+python3 examples/run_examples.py
 
-# Run REST examples
-python examples/rest/basic_rest.py
-
-# Run GraphQL examples
-python examples/graphql/basic_graphql.py
-
-# Run WebSocket examples
-python examples/websocket/basic_websocket.py
-
-# Run file examples (no services needed)
-python examples/file/basic_file.py
-
-# Run tree examples (no services needed)
-python examples/tree/tree_navigation.py
-
-# Run validation examples (no services needed)
-python examples/validation/validation_examples.py
-
-# Run combined examples
-python examples/combined/advanced_examples.py
+# Uruchom pojedyncze przykłady
+nlp3 query "znajdź pliki .py" ./src
+nlp3 query "znajdź tag h1" ./docs/index.html
+nlp3 query "znajdź status" https://httpbin.org/status/200
 ```
 
-## 📖 Examples by Category
+## 📋 30 Przykładów NLP3
 
-### REST API (`rest/basic_rest.py`)
+### 📁 System plików (10 przykładów)
 
-| Example | Description |
-|---------|-------------|
-| Basic GET | Simple GET request with validation |
-| Query Parameters | Filtering with query params |
-| Single Resource | GET by ID |
-| POST Create | Create new resource |
-| PUT Update | Update existing resource |
-| DELETE | Delete resource |
-| Error Handling | 404, 400 errors |
-| Auth Headers | Authorization headers |
-| Pagination | Paginated responses |
-| Products API | Multiple filters |
+1. **Podstawowe wyszukiwanie plików Python**
+   ```bash
+   nlp3 query "znajdź pliki .py" ./src
+   ```
 
-### GraphQL API (`graphql/basic_graphql.py`)
+2. **Filtrowanie po rozmiarze**
+   ```bash
+   nlp3 query "pliki większe niż 10KB" ./docs
+   ```
 
-| Example | Description |
-|---------|-------------|
-| Basic Query | Simple query |
-| Query Variables | Parameterized queries |
-| Nested Query | Relationships |
-| Filtering | Filter by enum |
-| Create Mutation | Create records |
-| Update Mutation | Update records |
-| Stats Query | Aggregations |
-| Error Handling | Invalid queries |
-| Complex Query | Multiple operations |
+3. **Pliki mniejsze niż 1KB**
+   ```bash
+   nlp3 query "pliki mniejsze niż 1KB" ./src
+   ```
 
-### WebSocket (`websocket/basic_websocket.py`)
+4. **Filtrowanie po dacie modyfikacji**
+   ```bash
+   nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
+   ```
 
-| Example | Description |
-|---------|-------------|
-| Echo | Basic echo test |
-| Ping/Pong | Heartbeat |
-| Server Status | Get server info |
-| Subscribe | Subscribe to channel |
-| Publish | Publish to channel |
-| Broadcast | Broadcast to all |
-| Error Handling | Unknown actions |
-| Multiple Messages | Sequential messages |
-| Chat Simulation | Real-time chat |
+5. **Filtrowanie po nazwie**
+   ```bash
+   nlp3 query "pliki z nazwą config" ./etc
+   ```
 
-### File-Based (`file/basic_file.py`)
+6. **Pliki zawierające "test"**
+   ```bash
+   nlp3 query "pliki zawierające test" ./tests
+   ```
 
-| Example | Description |
-|---------|-------------|
-| JSON Basic | Parse and validate JSON |
-| YAML Config | Configuration files |
-| XML File | XML parsing |
-| Nested JSON | Deep structures |
-| API Response | Response simulation |
-| File Not Found | Error handling |
-| Custom Validation | Custom validators |
-| Schema Comparison | JSON Schema |
-| Batch Processing | Multiple files |
-| Data Pipeline | Transform data |
+7. **Eksploracja w formacie drzewa**
+   ```bash
+   nlp3 explore ./src --depth 2 --format tree
+   ```
 
-### Tree Navigation (`tree/tree_navigation.py`)
+8. **Eksploracja w formacie tabeli**
+   ```bash
+   nlp3 explore ./docs --depth 2 --format table
+   ```
 
-| Example | Description |
-|---------|-------------|
-| Build Tree | From JSON data |
-| Navigate | Find by name/type/value |
-| Search | Pattern search |
-| Leaves & Branches | Tree structure |
-| Metadata Search | By metadata |
-| API Adapter | Multiple responses |
-| OpenAPI Navigation | API spec navigation |
-| Export | To dictionary |
-| Custom Tree | Manual building |
-| Complex Query | Advanced queries |
+9. **Inspekcja katalogu**
+   ```bash
+   nlp3 inspect ./src --depth 2
+   ```
 
-### Validation (`validation/validation_examples.py`)
+10. **Analiza zapytania NLP**
+    ```bash
+    nlp3 parse "znajdź pliki python większe niż 5KB"
+    ```
 
-| Example | Description |
-|---------|-------------|
-| Basic Validators | Email, URL, UUID |
-| DateTime | ISO format validation |
-| Phone | Phone number patterns |
-| Numeric | Positive, range |
-| Enum | Allowed values |
-| Pattern Matching | Regex patterns |
-| Length | Min/max length |
-| Composite | Multiple validators |
-| JSON Schema | Schema validation |
-| Custom Schema | Define schemas |
-| Pipeline | Full validation flow |
+### 🌐 HTML i dokumenty (5 przykładów)
 
-### Combined/Advanced (`combined/advanced_examples.py`)
+11. **Nawigacja po HTML - nagłówki**
+    ```bash
+    nlp3 query "znajdź tag h1" ./docs/index.html
+    ```
 
-| Example | Description |
-|---------|-------------|
-| Multi-Source | Compare REST vs GraphQL |
-| Full Test Suite | Complete test run |
-| Performance | Load testing |
-| Data Pipeline | ETL pattern |
-| CI/CD Pattern | Integration pattern |
-| Contract Testing | API contracts |
-| Data Sync | Verify sync |
-| Health Dashboard | Service health |
+12. **Elementy z klasą CSS**
+    ```bash
+    nlp3 query "znajdź class navigation" ./docs/index.html
+    ```
 
-## 🔧 Running with Docker
+13. **Elementy z ID**
+    ```bash
+    nlp3 query "znajdź id main-content" ./docs/index.html
+    ```
+
+14. **Wyszukiwanie linków**
+    ```bash
+    nlp3 query "znajdź tag a" ./docs/index.html
+    ```
+
+15. **Inspekcja pliku HTML**
+    ```bash
+    nlp3 inspect ./docs/index.html --depth 2
+    ```
+
+### 🚀 REST API (5 przykładów)
+
+16. **Status HTTP 200**
+    ```bash
+    nlp3 query "znajdź status" https://httpbin.org/status/200
+    ```
+
+17. **Dane JSON z API**
+    ```bash
+    nlp3 query "znajdź data" https://httpbin.org/json
+    ```
+
+18. **Nagłówki odpowiedzi**
+    ```bash
+    nlp3 query "znajdź headers" https://httpbin.org/json
+    ```
+
+19. **URL odpowiedzi**
+    ```bash
+    nlp3 query "znajdź url" https://httpbin.org/json
+    ```
+
+20. **Inspekcja odpowiedzi API**
+    ```bash
+    nlp3 inspect https://httpbin.org/json --depth 2
+    ```
+
+### 📄 Formaty wyjściowe (5 przykładów)
+
+21. **Format JSON**
+    ```bash
+    nlp3 query "znajdź pliki .py" ./src --format json
+    ```
+
+22. **Format YAML**
+    ```bash
+    nlp3 query "znajdź pliki .py" ./src --format yaml
+    ```
+
+23. **Format CSV**
+    ```bash
+    nlp3 query "znajdź pliki .py" ./src --format csv
+    ```
+
+24. **Format Markdown**
+    ```bash
+    nlp3 query "znajdź pliki .py" ./src --format markdown
+    ```
+
+25. **Format XML**
+    ```bash
+    nlp3 query "znajdź pliki .py" ./src --format xml
+    ```
+
+### 🎯 Praktyczne scenariusze (5 przykładów)
+
+26. **Analiza projektu Python - moduły**
+    ```bash
+    nlp3 query "znajdź __init__.py" ./src
+    ```
+
+27. **Pliki dokumentacji**
+    ```bash
+    nlp3 query "znajdź readme" . --preload
+    ```
+
+28. **Pliki konfiguracyjne**
+    ```bash
+    nlp3 query "znajdź config" ./src --preload
+    ```
+
+29. **Przykłady kodu w dokumentacji**
+    ```bash
+    nlp3 query "znajdź tag code" ./docs/index.html
+    ```
+
+30. **Tabele w dokumentacji**
+    ```bash
+    nlp3 query "znajdź tag table" ./docs/index.html
+    ```
+
+## 🔧 Uruchamianie przykładów
+
+### Automatyczny runner
 
 ```bash
-# Start all mock services
-docker-compose up -d
+# Uruchom wszystkie 30 przykładów
+python3 examples/run_examples.py
 
-# Run examples inside container
-docker-compose run api-tester python examples/rest/basic_rest.py
-
-# Run all examples
-docker-compose run api-tester bash -c "
-    python examples/rest/basic_rest.py &&
-    python examples/graphql/basic_graphql.py &&
-    python examples/websocket/basic_websocket.py
-"
+# Uruchom z podsumowaniem
+python3 examples/run_examples.py | tail -10
 ```
 
-## 📝 Creating Your Own Examples
+### Ręczne uruchamianie
 
-```python
-#!/usr/bin/env python3
-import asyncio
-from src.api_tester import (
-    APITester,
-    APIType,
-    APIEndpoint,
-    ValidationRule,
-    RESTAdapter,
-)
+```bash
+# Wybierz kategorię
+cd examples
 
-async def my_example():
-    adapter = RESTAdapter("http://localhost:3000")
-    
-    endpoint = APIEndpoint(
-        name="My Test",
-        url="/api/endpoint",
-        expected_status=200,
-        validations=[
-            ValidationRule(
-                name="check_field",
-                path="$.data.field",
-                type_check="string"
-            ),
-        ]
-    )
-    
-    result = await adapter.execute(endpoint)
-    print(f"Status: {result.status.value}")
-    return result
+# System plików
+nlp3 query "znajdź pliki .py" ../src
 
-if __name__ == "__main__":
-    asyncio.run(my_example())
+# HTML
+nlp3 query "znajdź tag h1" ../docs/index.html
+
+# REST API
+nlp3 query "znajdź status" https://httpbin.org/status/200
+
+# Formaty wyjściowe
+nlp3 query "znajdź pliki .py" ../src --format json
 ```
+
+## 📊 Wyniki
+
+Przykłady demonstrują:
+
+- ✅ **Wyszukiwanie plików** po rozmiarze, dacie, nazwie
+- ✅ **Nawigacja HTML** po tagach, klasach, ID
+- ✅ **Analiza REST API** z metadanymi
+- ✅ **11 formatów wyjściowych** (table, tree, json, yaml, csv, markdown, xml, html)
+- ✅ **Eksploracja i inspekcja** struktur
+- ✅ **NLP w języku polskim** i angielskim
+
+## 🎯 Funkcjonalności pokazane
+
+### Predykaty NLP
+- `size` - filtrowanie po rozmiarze (KB, MB, GB)
+- `name` - filtrowanie po nazwie
+- `modified` - filtrowanie po dacie modyfikacji
+- `tag` - filtrowanie HTML po tagu
+- `class` - filtrowanie HTML po klasie CSS
+- `id` - filtrowanie HTML po ID
+
+### Formaty wyjściowe
+- `table` - Rich tabela (domyślny)
+- `tree` - Drzewiasta wizualizacja
+- `json` - Struktura JSON
+- `yaml`/`yml` - Konfiguracja
+- `csv` - Dane tabelaryczne
+- `markdown`/`md`/`toon` - Dokumentacja
+- `xml` - Integracja systemowa
+- `html` - Raporty HTML
+
+### Komendy CLI
+- `query` - wyszukiwanie NLP
+- `explore` - eksploracja struktury
+- `inspect` - inspekcja metadanych
+- `parse` - analiza zapytań
+
+## 💡 Wskazówki
+
+1. **Używaj języka naturalnego** - NLP3 rozumie polski i angielski
+2. **Kombinuj filtry** - "pliki python większe niż 5KB zmodyfikowane wczoraj"
+3. **Wybierz format** - `--format table` do podglądu, `--format json` do przetwarzania
+4. **Używaj inspekcji** - `nlp3 inspect` do analizy nieznanych struktur
 
 ## 📚 Related Documentation
 
 - [Main README](../README.md)
-- [API Reference](../src/api_tester.py)
-- [Tree Adapter](../src/tree_adapter.py)
-- [Validators](../src/validators.py)
+- [NLP3 Core](../src/nlp3/)
+- [CLI Reference](../src/nlp3/cli.py)
+- [Output Formats](../src/nlp3/output/)
+
+---
+
+**NLP3 - Universal Context Navigator** 🚀
+
+*Navigate anything with natural language.*

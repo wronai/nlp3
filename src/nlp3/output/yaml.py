@@ -33,7 +33,7 @@ class YAMLRenderer:
         return yaml.dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
     
     @staticmethod
-    def _render_node_yaml(node: TreeNode, depth: int = 0) -> dict:
+    def _render_node_yaml(node: TreeNode, depth: int = 0, max_depth: int = 10) -> dict:
         """Render single node as YAML structure"""
         node_data = {
             "name": node.name,
@@ -73,23 +73,32 @@ class YAMLRenderer:
         if metadata:
             node_data["metadata"] = metadata
         
-        # Add children
-        children = list(node.children())
-        if children:
-            node_data["children"] = []
-            for child in children:
-                child_data = YAMLRenderer._render_node_yaml(child, depth + 1)
-                node_data["children"].append(child_data)
+        # Add children with depth limiting
+        if depth < max_depth:
+            children = list(node.children())
+            if children:
+                node_data["children"] = []
+                for child in children:
+                    child_data = YAMLRenderer._render_node_yaml(child, depth + 1, max_depth)
+                    node_data["children"].append(child_data)
+        elif depth == max_depth:
+            # Add placeholder for deeper levels
+            children = list(node.children())
+            if children:
+                node_data["children"] = f"[{len(children)} children truncated at depth {max_depth}]"
         
         return node_data
     
     @staticmethod
-    def _count_all_nodes(nodes: List[TreeNode]) -> int:
-        """Count all nodes recursively"""
+    def _count_all_nodes(nodes: List[TreeNode], max_depth: int = 50, depth: int = 0) -> int:
+        """Count all nodes recursively with depth limiting"""
+        if depth >= max_depth:
+            return 0  # Stop counting at max depth to prevent infinite recursion
+        
         count = 0
         for node in nodes:
             count += 1
             children = list(node.children())
-            if children:
-                count += YAMLRenderer._count_all_nodes(children)
+            if children and depth < max_depth:
+                count += YAMLRenderer._count_all_nodes(children, max_depth, depth + 1)
         return count
