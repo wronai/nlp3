@@ -21,6 +21,9 @@ from src.api_tester import (
     GraphQLAdapter,
 )
 
+# Get GraphQL API URL from environment or use default for local development
+GRAPHQL_API_URL = os.getenv("GRAPHQL_API_URL", "http://localhost:4000")
+
 
 # =============================================================================
 # Example 1: Basic Query
@@ -32,7 +35,7 @@ async def example_basic_query():
     print("Example 1: Basic GraphQL Query")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Get All Users",
@@ -83,7 +86,7 @@ async def example_query_variables():
     print("Example 2: Query with Variables")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Get User by ID",
@@ -134,7 +137,7 @@ async def example_nested_query():
     print("Example 3: Nested Query")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Posts with Authors and Comments",
@@ -191,7 +194,7 @@ async def example_filtering():
     print("Example 4: Filtering Query")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     # Filter users by role
     endpoint = APIEndpoint(
@@ -237,7 +240,7 @@ async def example_mutation_create():
     print("Example 5: Mutation - Create")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Create User",
@@ -288,7 +291,7 @@ async def example_mutation_update():
     print("Example 6: Mutation - Update")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Update User",
@@ -335,7 +338,7 @@ async def example_create_post():
     print("Example 7: Create Post Mutation")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Create Post",
@@ -387,7 +390,7 @@ async def example_stats_query():
     print("Example 8: Stats Query")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Get Stats",
@@ -434,7 +437,7 @@ async def example_error_handling():
     print("Example 9: Error Handling")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     # Query non-existent user
     endpoint = APIEndpoint(
@@ -494,7 +497,7 @@ async def example_complex_query():
     print("Example 10: Complex Query")
     print("="*60)
     
-    adapter = GraphQLAdapter(os.getenv("GRAPHQL_API_URL", "http://localhost:4000"))
+    adapter = GraphQLAdapter(GRAPHQL_API_URL)
     
     endpoint = APIEndpoint(
         name="Complex Dashboard Query",

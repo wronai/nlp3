@@ -21,6 +21,9 @@ from src.api_tester import (
     HTTPMethod,
 )
 
+# Get REST API URL from environment or use default for local development
+REST_API_URL = os.getenv("REST_API_URL", "http://localhost:3000")
+
 
 # =============================================================================
 # Example 1: Basic GET Request
@@ -32,7 +35,7 @@ async def example_basic_get():
     print("Example 1: Basic GET Request")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     endpoint = APIEndpoint(
         name="Get All Users",
@@ -72,7 +75,7 @@ async def example_query_params():
     print("Example 2: GET with Query Parameters")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     # Filter users by city
     endpoint = APIEndpoint(
@@ -113,7 +116,7 @@ async def example_get_single():
     print("Example 3: GET Single Resource")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     endpoint = APIEndpoint(
         name="Get User by ID",
@@ -149,7 +152,7 @@ async def example_post_create():
     print("Example 4: POST Request (Create)")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     endpoint = APIEndpoint(
         name="Create New User",
@@ -186,7 +189,7 @@ async def example_put_update():
     print("Example 5: PUT Request (Update)")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     endpoint = APIEndpoint(
         name="Update User",
@@ -221,7 +224,7 @@ async def example_delete():
     print("Example 6: DELETE Request")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     # First create a user to delete
     create_endpoint = APIEndpoint(
@@ -261,7 +264,7 @@ async def example_error_handling():
     print("Example 7: Error Handling")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     # Test 404 Not Found
     endpoint_404 = APIEndpoint(
@@ -308,7 +311,7 @@ async def example_auth_headers():
     print("Example 8: Authentication Headers")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     endpoint = APIEndpoint(
         name="Authenticated Request",
@@ -339,7 +342,7 @@ async def example_pagination():
     print("Example 9: Pagination Testing")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     # Page 1
     endpoint_page1 = APIEndpoint(
@@ -384,7 +387,7 @@ async def example_products_api():
     print("Example 10: Products API")
     print("="*60)
     
-    adapter = RESTAdapter(os.getenv("REST_API_URL", "http://localhost:3000"))
+    adapter = RESTAdapter(REST_API_URL)
     
     # Get all products
     all_products = APIEndpoint(

@@ -60,11 +60,11 @@ services:
       dockerfile: Dockerfile
     container_name: graphql-mock
     ports:
-      - "4000:4000"
+      - "${EXTERNAL_GRAPHQL_PORT:-4000}:${GRAPHQL_PORT:-4000}"
     environment:
-      - PORT=4000
+      - PORT=${GRAPHQL_PORT:-4000}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/"]
+      test: ["CMD", "curl", "-f", "http://localhost:${GRAPHQL_PORT:-4000}/"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -76,11 +76,11 @@ services:
     image: node:20-alpine
     container_name: json-server
     ports:
-      - "3001:3000"
+      - "${EXTERNAL_JSON_SERVER_PORT:-3001}:${JSON_SERVER_PORT:-3000}"
     volumes:
       - ./mocks/json-server:/app
     working_dir: /app
-    command: ["sh", "-c", "npm install -g json-server && json-server --host 0.0.0.0 --port 3000 db.json"]
+    command: ["sh", "-c", "npm install -g json-server && json-server --host 0.0.0.0 --port ${JSON_SERVER_PORT:-3000} db.json"]
     networks:
       - api-network
 
@@ -91,7 +91,9 @@ services:
       dockerfile: Dockerfile
     container_name: soap-mock
     ports:
-      - "8080:8080"
+      - "${EXTERNAL_SOAP_PORT:-8080}:${SOAP_PORT:-8080}"
+    environment:
+      - PORT=${SOAP_PORT:-8080}
     networks:
       - api-network
 
@@ -102,7 +104,7 @@ services:
       dockerfile: Dockerfile
     container_name: websocket-mock
     ports:
-      - "8765:8765"
+      - "${EXTERNAL_WEBSOCKET_PORT:-8765}:${WEBSOCKET_PORT:-8765}"
     networks:
       - api-network
 
@@ -115,7 +117,7 @@ services:
     image: redis:7-alpine
     container_name: api-tester-redis
     ports:
-      - "6379:6379"
+      - "${EXTERNAL_REDIS_PORT:-6379}:${REDIS_PORT:-6379}"
     volumes:
       - redis-data:/data
     networks:
@@ -126,7 +128,7 @@ services:
     image: nginx:alpine
     container_name: result-viewer
     ports:
-      - "8888:80"
+      - "${EXTERNAL_RESULT_VIEWER_PORT:-8888}:80"
     volumes:
       - ./results:/usr/share/nginx/html:ro
     depends_on:
