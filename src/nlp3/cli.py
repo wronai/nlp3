@@ -13,6 +13,10 @@ from .core import TreeNavigator, TreeNode, NodeType
 from .nlp import NLPEngine
 from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HTMLAdapter, RESTAdapter
 from .output.html import HTMLRenderer
+from .output.yaml import YAMLRenderer
+from .output.csv import CSVRenderer
+from .output.markdown import MarkdownRenderer
+from .output.xml import XMLRenderer
 
 
 app = typer.Typer(help="NLP3 - Universal Context Navigator")
@@ -109,7 +113,7 @@ def create_navigator() -> TreeNavigator:
 def query(
     query_text: str = typer.Argument(..., help="Natural language query"),
     source: str = typer.Argument(..., help="Data source (path, URL, etc.)"),
-    format_output: str = typer.Option("table", "--format", "-f", help="Output format (table, tree, json, html)"),
+    format_output: str = typer.Option("table", "--format", "-f", help="Output format (table, tree, json, html, yaml, csv, markdown, xml, toon)"),
     preload: bool = typer.Option(False, "--preload", help="Preload all children"),
 ):
     """Execute natural language query on data source"""
@@ -164,14 +168,31 @@ def query(
             elif format_output == "html":
                 html_content = HTMLRenderer.render_tree(results, f"Query: '{query_text}'")
                 
-                # Save to file or print to console?
+                # Save to file
                 output_file = f"nlp3_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
                 with open(output_file, 'w', encoding='utf-8') as f:
                     f.write(html_content)
                 console.print(f"[green]HTML report saved to: {output_file}[/green]")
+            
+            elif format_output in ["yaml", "yml"]:
+                yaml_content = YAMLRenderer.render_tree(results, f"Query: '{query_text}'")
+                console.print(yaml_content)
+            
+            elif format_output == "csv":
+                csv_content = CSVRenderer.render_tree(results, f"Query: '{query_text}'")
+                console.print(csv_content)
+            
+            elif format_output in ["markdown", "md", "toon"]:
+                md_content = MarkdownRenderer.render_tree(results, f"Query: '{query_text}'")
+                console.print(md_content)
+            
+            elif format_output == "xml":
+                xml_content = XMLRenderer.render_tree(results, f"Query: '{query_text}'")
+                console.print(xml_content)
+            
             else:
                 console.print(f"[red]Unknown format: {format_output}[/red]")
-                console.print("Available formats: table, tree, json, html")
+                console.print("Available formats: table, tree, json, html, yaml, yml, csv, markdown, md, toon, xml")
                 raise typer.Exit(1)
             
         except Exception as e:

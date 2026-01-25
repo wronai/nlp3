@@ -4,6 +4,7 @@ from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass
 from enum import Enum
 import re
+from .spell_check import NLP3SpellChecker, SpellSuggestion
 
 
 class IntentType(Enum):
@@ -67,7 +68,10 @@ class QueryParse:
 class NLPEngine:
     """Natural Language Processing Engine"""
     
-    def __init__(self):
+    def __init__(self, enable_spell_check: bool = True):
+        self.enable_spell_check = enable_spell_check
+        self.spell_checker = NLP3SpellChecker() if enable_spell_check else None
+        
         self._intent_patterns = {
             IntentType.FIND: [
                 r"(znajdź|wyszukaj|pokaż|where is|find|search|show)",
@@ -97,9 +101,9 @@ class NLPEngine:
         
         self._predicate_patterns = {
             PredicateType.SIZE: [
-                r"(większe niż|larger than|>)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|B))?",
-                r"(mniejsze niż|smaller than|<)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|B))?",
-                r"(o rozmiarze|of size|=)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|B))?",
+                r"(większe niż|larger than|>)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(mniejsze niż|smaller than|<)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
+                r"(o rozmiarze|of size|=)(\s+)(\d+(?:\.\d+)?)(?:\s*(KB|MB|GB|TB|b|kb|mb|gb|tb))?",
             ],
             PredicateType.NAME: [
                 r"(nazwane|o nazwie|named|called)(\s+)([\"']?[^\"'\s]+[\"']?)",
@@ -222,7 +226,7 @@ class NLPEngine:
                 unit = groups[3] if len(groups) > 3 and groups[3] else "B"
                 
                 # Convert to bytes
-                multiplier = {"B": 1, "KB": 1024, "MB": 1024**2, "GB": 1024**3, "TB": 1024**4}
+                multiplier = {"B": 1, "b": 1, "KB": 1024, "kb": 1024, "MB": 1024**2, "mb": 1024**2, "GB": 1024**3, "gb": 1024**3, "TB": 1024**4, "tb": 1024**4}
                 value_bytes = value * multiplier.get(unit.upper(), 1)
                 
                 return Predicate(type=pred_type, operator=operator, value=value_bytes, confidence=0.8)
@@ -311,3 +315,38 @@ class NLPEngine:
             entities['quoted_strings'] = quoted_matches
         
         return entities
+    
+    def parse(self, query: str) -> QueryParse:
+        """Parse natural language query"""
+        original_query = query
+        
+        # Apply spell checking if enabled
+        if self.enable_spell_check and self.spell_checker:
+            corrected_query, spell_suggestions = self.spell_checker.correct_query(query)
+            if corrected_query != query:
+                query = corrected_query
+        else:
+            spell_suggestions = []
+        
+        # Tokenize
+        tokens = self._tokenize(query)
+        
+        # Extract intent
+        intent = self._extract_intent(query)
+        
+        # Extract predicates
+        intent.predicates = self._extract_predicates(query)
+        
+        # Extract entities
+        entities = self._extract_entities(query)
+        
+        # Add spell suggestions to entities for debugging
+        if spell_suggestions:
+            entities['spell_suggestions'] = spell_suggestions
+        
+        return QueryParse(
+            original=original_query,
+            intent=intent,
+            tokens=tokens,
+            entities=entities
+        )

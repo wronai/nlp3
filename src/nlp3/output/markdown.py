@@ -73,8 +73,7 @@ class MarkdownRenderer:
             
             # Modified
             if node.metadata.modified:
-                import datetime
-                modified_str = datetime.datetime.fromtimestamp(node.metadata.modified).strftime("%Y-%m-%d %H:%M")
+                modified_str = datetime.fromtimestamp(node.metadata.modified).strftime("%Y-%m-%d %H:%M")
             
             # Escape pipe characters in name
             name = name.replace("|", "\\|")

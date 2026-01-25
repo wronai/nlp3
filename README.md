@@ -1,23 +1,32 @@
 # NLP3 - Universal Context Navigator
 
-**Navigate any data structure using natural language**
+**Navigate any data structure using natural language. Files, APIs, HTML, JSON, YAML and more.**
 
 NLP3 to uniwersalny nawigator po strukturach danych, który pozwala eksplorować system plików, JSON, YAML, HTML, API i inne źródła danych za pomocą zapytań w języku naturalnym (polskim i angielskim).
 
 ## 🚀 Quick Start
 
 ```bash
-# Instalacja
+# Instalacja w trybie development
 pip install -e .
 
-# Eksploracja systemu plików
-PYTHONPATH=src python3 -m nlp3 explore ./src --depth 3
+# Lub z dependencies deweloperskimi
+pip install -e ".[dev]"
 
-# Zapytanie w języku naturalnym
-PYTHONPATH=src python3 -m nlp3 query "znajdź wszystkie pliki Python" ./src
+# Eksploracja systemu plików
+nlp3 explore ./src --depth 2
+
+# Wyszukiwanie plików
+nlp3 query "znajdź pliki .py" ./src
+
+# Analiza HTML
+nlp3 query "znajdź tag h1" ./docs/index.html
+
+# Eksploracja API
+nlp3 explore https://api.example.com/users --depth 2
 
 # Analiza zapytania NLP
-PYTHONPATH=src python3 -m nlp3 parse "pokaż pliki zmodyfikowane w ostatnim tygodniu"
+nlp3 parse "pokaż pliki zmodyfikowane w ostatnim tygodniu"
 ```
 
 ## 🌳 Obsługiwane struktury danych
@@ -25,49 +34,49 @@ PYTHONPATH=src python3 -m nlp3 parse "pokaż pliki zmodyfikowane w ostatnim tygo
 ### 📁 System plików
 ```bash
 # Eksploracja katalogów
-PYTHONPATH=src python3 -m nlp3 explore ./project --depth 2 --format table
+nlp3 explore ./project --depth 2 --format table
 
 # Wyszukiwanie plików
-PYTHONPATH=src python3 -m nlp3 query "znajdź wszystkie pliki .py" ./src
+nlp3 query "znajdź wszystkie pliki .py" ./src
 
 # Filtrowanie po rozmiarze
-PYTHONPATH=src python3 -m nlp3 query "pliki większe niż 10KB" ./docs
+nlp3 query "pliki większe niż 10KB" ./docs
 
 # Po dacie modyfikacji
-PYTHONPATH=src python3 -m nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
+nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
 ```
 
 ### 📄 Struktury JSON/YAML
 ```bash
 # JSON jako string
-PYTHONPATH=src python3 -m nlp3 query "pokaż użytkowników z Warszawy" '{"users": [{"name": "Jan", "city": "Warszawa"}]}'
+nlp3 query "pokaż użytkowników z Warszawy" '{"users": [{"name": "Jan", "city": "Warszawa"}]}'
 
 # Plik JSON
-PYTHONPATH=src python3 -m nlp3 query "konfiguracja bazy danych" ./config/database.json
+nlp3 query "konfiguracja bazy danych" ./config/database.json
 
 # Plik YAML
-PYTHONPATH=src python3 -m nlp3 query "ustawienia serwera" ./docker-compose.yml
+nlp3 query "ustawienia serwera" ./docker-compose.yml
 
 # Eksploracja złożonych struktur
-PYTHONPATH=src python3 -m nlp3 explore ./api-response.json --depth 4 --format table
+nlp3 explore ./api-response.json --depth 4 --format table
 ```
 
 ### 🌐 HTML - DOM Navigation
 ```bash
 # Eksploracja stron WWW
-PYTHONPATH=src python3 -m nlp3 explore ./docs/index.html --depth 3
+nlp3 explore ./docs/index.html --depth 3
 
 # Wyszukiwanie elementów HTML
-PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./docs/index.html
+nlp3 query "znajdź tag h1" ./docs/index.html
 
 # Filtrowanie po klasach CSS
-PYTHONPATH=src python3 -m nlp3 query "znajdź class navigation" ./docs/index.html
+nlp3 query "znajdź class navigation" ./docs/index.html
 
 # Wyszukiwanie po ID
-PYTHONPATH=src python3 -m nlp3 query "znajdź id main-content" ./docs/index.html
+nlp3 query "znajdź id main-content" ./docs/index.html
 
 # Analiza dokumentacji API
-PYTHONPATH=src python3 -m nlp3 explore ./docs/api.html --format table
+nlp3 explore ./docs/api.html --format table
 
 # Python API dla zaawansowanego wyszukiwania
 python -c "
@@ -87,13 +96,13 @@ asyncio.run(analyze_html())
 ### 🚀 REST API - Response Navigation
 ```bash
 # Eksploracja API responses
-PYTHONPATH=src python3 -m nlp3 query "znajdź status" https://httpbin.org/status/200
+nlp3 query "znajdź status" https://httpbin.org/status/200
 
 # Analiza danych z API
-PYTHONPATH=src python3 -m nlp3 query "znajdź data" https://httpbin.org/json
+nlp3 query "znajdź data" https://httpbin.org/json
 
 # Inspekcja struktury API
-PYTHONPATH=src python3 -m nlp3 inspect https://httpbin.org/json --depth 3
+nlp3 inspect https://httpbin.org/json --depth 3
 ```
 
 ## 🧠 NLP Engine
@@ -106,41 +115,41 @@ PYTHONPATH=src python3 -m nlp3 inspect https://httpbin.org/json --depth 3
 ### Przykłady zapytań
 ```bash
 # Polskie
-PYTHONPATH=src python3 -m nlp3 parse "znajdź wszystkie pliki .py"
-PYTHONPATH=src python3 -m nlp3 parse "ile jest plików w katalogu"
-PYTHONPATH=src python3 -m nlp3 parse "pokaż wszystkie moduły"
+nlp3 parse "znajdź wszystkie pliki .py"
+nlp3 parse "ile jest plików w katalogu"
+nlp3 parse "pokaż wszystkie moduły"
 
 # Angielskie
-PYTHONPATH=src python3 -m nlp3 parse "find all python files"
-PYTHONPATH=src python3 -m nlp3 parse "count files in directory"
-PYTHONPATH=src python3 -m nlp3 parse "list all modules"
+nlp3 parse "find all python files"
+nlp3 parse "count files in directory"
+nlp3 parse "list all modules"
 ```
 
 ### Predykaty (działające)
 ```bash
 # Rozmiar
-PYTHONPATH=src python3 -m nlp3 query "pliki większe niż 10MB" ./data
+nlp3 query "pliki większe niż 10MB" ./data
 
 # Nazwa
-PYTHONPATH=src python3 -m nlp3 query "pliki nazwane 'config'" ./etc
+nlp3 query "pliki nazwane 'config'" ./etc
 
 # Rozszerzenie
-PYTHONPATH=src python3 -m nlp3 query "znajdź pliki .py" ./src
+nlp3 query "znajdź pliki .py" ./src
 
 # Data modyfikacji
-PYTHONPATH=src python3 -m nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
+nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
 
 # HTML tag
-PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./index.html
+nlp3 query "znajdź tag h1" ./index.html
 
 # HTML class
-PYTHONPATH=src python3 -m nlp3 query "znajdź class navigation" ./index.html
+nlp3 query "znajdź class navigation" ./index.html
 
 # HTML ID
-PYTHONPATH=src python3 -m nlp3 query "znajdź id main-content" ./index.html
+nlp3 query "znajdź id main-content" ./index.html
 
 # API status
-PYTHONPATH=src python3 -m nlp3 query "znajdź status 200" https://api.example.com
+nlp3 query "znajdź status 200" https://api.example.com
 ```
 
 ## 📋 Komendy CLI
@@ -148,13 +157,13 @@ PYTHONPATH=src python3 -m nlp3 query "znajdź status 200" https://api.example.co
 ### Podstawowe komendy
 ```bash
 # Główne komendy
-PYTHONPATH=src python3 -m nlp3 query <zapytanie> <źródło> [opcje]
-PYTHONPATH=src python3 -m nlp3 explore <źródło> [opcje]  
-PYTHONPATH=src python3 -m nlp3 parse <zapytanie>
-PYTHONPATH=src python3 -m nlp3 inspect <źródło> [opcje]
+nlp3 query <zapytanie> <źródło> [opcje]
+nlp3 explore <źródło> [opcje]  
+nlp3 parse <zapytanie>
+nlp3 inspect <źródło> [opcje]
 
 # Opcje query
---format, -f    # table, tree, json, html (domyślnie: table)
+--format, -f    # table, tree, json, html, xml, csv, yaml (domyślnie: table)
 --preload       # Preload wszystkie dzieci (dla dużych struktur)
 
 # Opcje explore
@@ -165,37 +174,46 @@ PYTHONPATH=src python3 -m nlp3 inspect <źródło> [opcje]
 --depth, -d     # Maksymalna głębokość inspekcji (domyślnie: 3)
 
 # Pomoc
-PYTHONPATH=src python3 -m nlp3 --help
-PYTHONPATH=src python3 -m nlp3 query --help
-PYTHONPATH=src python3 -m nlp3 explore --help
-PYTHONPATH=src python3 -m nlp3 parse --help
-PYTHONPATH=src python3 -m nlp3 inspect --help
+nlp3 --help
+nlp3 query --help
+nlp3 explore --help
+nlp3 parse --help
+nlp3 inspect --help
 ```
 
 ### Przykłady zaawansowane
 ```bash
 # Łączenie zapytań
-PYTHONPATH=src python3 -m nlp3 query "pliki konfiguracyjne YAML lub JSON" ./config
+nlp3 query "pliki konfiguracyjne YAML lub JSON" ./config
 
 # Złożone predykaty  
-PYTHONPATH=src python3 -m nlp3 query "pliki Python większe niż 5KB zmodyfikowane wczoraj" ./src
+nlp3 query "pliki Python większe niż 5KB zmodyfikowane wczoraj" ./src
 
 # Eksploracja z głębokością
-PYTHONPATH=src python3 -m nlp3 explore ./ --depth 4 --format table | head -20
+nlp3 explore ./ --depth 4 --format table | head -20
 
 # Analiza zapytania
-PYTHONPATH=src python3 -m nlp3 parse "znajdź wszystkie pliki .js w folderze components zawierające 'React'"
+nlp3 parse "znajdź wszystkie pliki .js w folderze components zawierające 'React'"
 
 # Inspekcja API
-PYTHONPATH=src python3 -m nlp3 inspect https://httpbin.org/json --depth 3
+nlp3 inspect https://httpbin.org/json --depth 3
 
 # Generowanie raportów HTML
-PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./docs/index.html --format html
+nlp3 query "znajdź tag h1" ./docs/index.html --format html
+
+# Eksport do XML
+nlp3 query "znajdź pliki .py" ./src --format xml
+
+# Eksport do CSV
+nlp3 explore ./src --format csv > files.csv
+
+# Eksport do YAML
+nlp3 inspect ./config --format yaml
 ```
 
 ### 🎯 **Wynik działania**
 
-Przykładowy wynik dla `PYTHONPATH=src python3 -m nlp3 query "znajdź pliki .py" ./src`:
+Przykładowy wynik dla `nlp3 query "znajdź pliki .py" ./src`:
 
 ```
 Parsed intent: find
@@ -218,8 +236,10 @@ Parsed intent: find
 | **Pliki systemowe** | `FilesystemAdapter` | ✅ **Działający** |
 | **HTML DOM** | `HTMLAdapter` | ✅ **Działający** |
 | **REST API** | `RESTAdapter` | ✅ **Działający** |
-| JSON | `JsonAdapter` | ✅ Gotowy |
-| YAML | `YamlAdapter` | ✅ Gotowy |
+| **JSON** | `JsonAdapter` | ✅ **Działający** |
+| **YAML** | `YamlAdapter` | ✅ **Działający** |
+| **XML** | `XMLAdapter` | ✅ **Działający** |
+| **CSV** | `CSVAdapter` | ✅ **Działający** |
 | GraphQL | `GraphQLAdapter` | 🔜 Planowany |
 | SOAP/XML | `SOAPAdapter` | 🔜 Planowany |
 | WebSocket | `WebSocketAdapter` | 🔜 Planowany |
@@ -231,13 +251,15 @@ Parsed intent: find
 - 🔍 **Wyszukiwanie plików** po rozszerzeniu, nazwie, rozmiarze, dacie modyfikacji
 - 🌐 **Nawigacja HTML DOM** po tagach, klasach, ID, atrybutach
 - 🚀 **Analiza REST API** z metadanymi responses
+- 📊 **Praca z JSON/YAML/XML/CSV** - parsowanie i eksploracja
 - 🌳 **Eksploracja drzewiasta** z kontrolą głębokości
-- 📊 **Różne formaty wyjściowe** (tabela, drzewo, JSON, HTML)
+- 📄 **Wiele formatów wyjściowych** (tabela, drzewo, JSON, HTML, XML, CSV, YAML)
 - 🇵🇱 **Polski NLP** - obsługa zapytań w języku polskim
 - 🇺🇸 **Angielski NLP** - obsługa zapytań w języku angielskim
 - 🔄 **Rekurencyjne przeszukiwanie** struktur
 - 📈 **Rich output** z kolorowymi tabelami
 - 🔍 **Inspekcja struktury** z metadanymi
+- 📋 **Eksport danych** do różnych formatów
 
 ### 🔧 **Wbudowane predykaty:**
 - `extension` - filtrowanie po rozszerzeniu pliku
@@ -251,6 +273,7 @@ Parsed intent: find
 - `type` - filtrowanie po typie węzła
 - `contains` - wyszukiwanie w zawartości
 - `status` - filtrowanie statusu HTTP
+- `mime_type` - filtrowanie po typie MIME
 
 ## 🏗️ Architektura
 
@@ -270,6 +293,10 @@ Parsed intent: find
 │   │ │Filesystem│ │  HTML   │ │  JSON   │ │   REST  ││    │
 │   │ │ Adapter │ │ Adapter │ │ Adapter │ │ Adapter ││    │
 │   │ └─────────┘ └─────────┘ └─────────┘ └─────────┘│    │
+│   │ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐│    │
+│   │ │   XML   │ │   YAML  │ │   CSV   │ │ Output  ││    │
+│   │ │ Adapter │ │ Adapter │ │ Adapter │ │Renderers││    │
+│   │ └─────────┘ └─────────┘ └─────────┘ └─────────┘│    │
 │   └─────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -280,13 +307,13 @@ NLP3 integruje się z Data API Tester jako uniwersalny front-end do eksploracji 
 
 ```bash
 # Analiza wyników testów API
-PYTHONPATH=src python3 -m nlp3 query "znajdź status 404" ./test-results/api-response.json
+nlp3 query "znajdź status 404" ./test-results/api-response.json
 
 # Eksploracja dokumentacji API
-PYTHONPATH=src python3 -m nlp3 explore ./docs/openapi.html --depth 3
+nlp3 explore ./docs/openapi.html --depth 3
 
 # Generowanie raportów HTML
-PYTHONPATH=src python3 -m nlp3 query "znajdź endpointy z autoryzacją" ./specs/openapi.json --format html
+nlp3 query "znajdź endpointy z autoryzacją" ./specs/openapi.json --format html
 ```
 
 ## 📈 Przykłady użycia
@@ -294,28 +321,144 @@ PYTHONPATH=src python3 -m nlp3 query "znajdź endpointy z autoryzacją" ./specs/
 ### 🔍 Analiza logów
 ```bash
 # Znajdź błędy w logach
-PYTHONPATH=src python3 -m nlp3 query "znajdź ERROR" ./logs/application.log
+nlp3 query "znajdź ERROR" ./logs/application.log
 
 # Filtrowanie po czasie
-PYTHONPATH=src python3 -m nlp3 query "logi z ostatniej godziny" ./logs/
+nlp3 query "logi z ostatniej godziny" ./logs/
+
+# Eksport błędów do CSV
+nlp3 query "znajdź ERROR" ./logs/ --format csv > errors.csv
 ```
 
 ### 🌐 Analiza stron WWW
 ```bash
 # Znajdź wszystkie linki
-PYTHONPATH=src python3 -m nlp3 query "znajdź tag a" ./docs/index.html
+nlp3 query "znajdź tag a" ./docs/index.html
 
 # Analiza struktury nawigacji
-PYTHONPATH=src python3 -m nlp3 inspect ./docs/index.html --depth 2
+nlp3 inspect ./docs/index.html --depth 2
+
+# Eksport struktury HTML do XML
+nlp3 explore ./docs/index.html --format xml > structure.xml
 ```
 
 ### 🚀 Testowanie API
 ```bash
 # Sprawdź odpowiedzi API
-PYTHONPATH=src python3 -m nlp3 query "znajdź status 200" https://api.example.com/users
+nlp3 query "znajdź status 200" https://api.example.com/users
 
 # Analiza danych z API
-PYTHONPATH=src python3 -m nlp3 explore https://api.example.com/users --depth 2
+nlp3 explore https://api.example.com/users --depth 2
+
+# Eksport odpowiedzi API do YAML
+nlp3 inspect https://api.example.com/users --format yaml
+```
+
+### 📊 Praca z danymi
+```bash
+# Analiza plików JSON
+nlp3 query "znajdź użytkowników" ./data/users.json
+
+# Konwersja JSON do YAML
+nlp3 explore ./data/config.json --format yaml > config.yaml
+
+# Analiza plików CSV
+nlp3 query "znajdź rekordy z ceną > 100" ./data/products.csv
+```
+
+## 🐍 Python API
+
+### Podstawowe użycie
+```python
+import asyncio
+from nlp3 import TreeNavigator, TreeNode
+from nlp3.adapters import FilesystemAdapter, JsonAdapter, HtmlAdapter
+
+async def explore_data():
+    navigator = TreeNavigator()
+    navigator.register_adapter(FilesystemAdapter())
+    navigator.register_adapter(JsonAdapter())
+    navigator.register_adapter(HtmlAdapter())
+    
+    # Eksploracja plików
+    tree = await navigator.build_tree('./src')
+    
+    # Wyszukiwanie
+    results = await navigator.query("znajdź pliki Python", './src')
+    
+    # Iteracja po wynikach
+    for node in results:
+        print(f"{node.name}: {node.node_type}")
+
+asyncio.run(explore_data())
+```
+
+### HTML Analysis
+```python
+from nlp3.adapters.html_adapter import HtmlAdapter
+import asyncio
+
+async def analyze_documentation():
+    adapter = HtmlAdapter()
+    tree = await adapter.build_tree('docs/index.html')
+    
+    # Znajdź sekcje
+    def find_sections(node):
+        sections = []
+        for child in node.children():
+            if hasattr(child, '_tag') and child._tag.name == 'h2':
+                title = child._tag.get_text(strip=True)
+                sections.append(title)
+        return sections
+    
+    sections = find_sections(tree)
+    print(f"Znalezione sekcje: {sections}")
+
+asyncio.run(analyze_documentation())
+```
+
+### REST API Analysis
+```python
+from nlp3.adapters.rest_adapter import RESTAdapter
+import asyncio
+
+async def analyze_api():
+    adapter = RESTAdapter()
+    tree = await adapter.build_tree('https://api.example.com/users')
+    
+    # Analiza odpowiedzi
+    for child in tree.children():
+        print(f"Field: {child.name}, Type: {child.node_type}")
+
+asyncio.run(analyze_api())
+```
+
+### Custom Output Formats
+```python
+from nlp3.output import XMLRenderer, CSVRenderer, YAMLRenderer
+from nlp3.adapters import FilesystemAdapter
+import asyncio
+
+async def export_data():
+    adapter = FilesystemAdapter()
+    tree = await adapter.build_tree('./src')
+    
+    # Export to XML
+    xml_output = XMLRenderer.render_tree([tree], "Project Structure")
+    with open('structure.xml', 'w') as f:
+        f.write(xml_output)
+    
+    # Export to CSV
+    csv_output = CSVRenderer.render_tree([tree], "Files List")
+    with open('files.csv', 'w') as f:
+        f.write(csv_output)
+    
+    # Export to YAML
+    yaml_output = YAMLRenderer.render_tree([tree], "Project Data")
+    with open('structure.yaml', 'w') as f:
+        f.write(yaml_output)
+
+asyncio.run(export_data())
 ```
 
 ## 🤝 Wkład w projekt
@@ -336,6 +479,8 @@ Ten projekt jest licencjonowany pod MIT License - zobacz plik [LICENSE](LICENSE)
 - **BeautifulSoup4** - parsowanie HTML
 - **Typer** - CLI framework
 - **aiohttp** - asynchroniczne HTTP requesty
+- **PyYAML** - parsowanie YAML
+- **lxml** - parsowanie XML
 
 ---
 
@@ -343,36 +488,18 @@ Ten projekt jest licencjonowany pod MIT License - zobacz plik [LICENSE](LICENSE)
 
 *Navigate anything with natural language.*
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    NLP2Tree Core                        │
-├─────────────────────────────────────────────────────────┤
-│                                                         │
-│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐  │
-│   │ NLP Engine  │   │ Tree        │   │ Tree        │  │
-│   │ (Intent     │──▶│ Navigator   │──▶│ Renderer    │  │
-│   │ Recognition)│   │             │   │ (Rich)      │  │
-│   └─────────────┘   └─────────────┘   └─────────────┘  │
-│                            │                            │
-└────────────────────────────┼────────────────────────────┘
-                             │
-         ┌───────────────────┼───────────────────┐
-         │                   │                   │
-         ▼                   ▼                   ▼
-┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-│ Filesystem      │ │ JSON/YAML       │ │ HTML            │
-│ Adapter         │ │ Adapter         │ │ Adapter         │
-│ (Pathlib)       │ │ (json/yaml)     │ │ (BeautifulSoup) │
-└─────────────────┘ └─────────────────┘ └─────────────────┘
-```
+## 🙏 Podziękowania
 
-## 📦 Struktura projektu
+- **Rich** - piękne outputy w terminalu
+- **BeautifulSoup4** - parsowanie HTML
+- **Typer** - CLI framework
+- **aiohttp** - asynchroniczne HTTP requesty
 
-```
-nlp2tree/
-├── src/
-│   └── nlp2tree/
-│       ├── __init__.py
+---
+
+**NLP3 - Universal Context Navigator** 🚀
+
+*Navigate anything with natural language.*
 │       ├── core.py              # TreeNavigator, TreeNode
 │       ├── nlp.py               # NLP Engine
 │       ├── cli.py               # CLI Interface
@@ -412,7 +539,7 @@ pytest tests/test_nlp2tree.py::test_html_adapter
 
 ## 📄 Licencja
 
-MIT License
+Apache 2.0 License
 
 ---
 
