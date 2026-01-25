@@ -118,15 +118,16 @@ def query(
             console.print(f"[dim]Parsed intent: {parsed_query.intent.type.value}[/dim]")
             
             # Determine source type
-            source_path = Path(source)
-            if source_path.exists():
-                source_obj = source_path
-            else:
-                # Try to parse as JSON string
-                try:
-                    import json
-                    source_obj = json.loads(source)
-                except json.JSONDecodeError:
+            # First try to parse as JSON, then check if it's a file path
+            try:
+                import json
+                source_obj = json.loads(source)
+            except (json.JSONDecodeError, TypeError):
+                # Not valid JSON, check if it's a file path
+                source_path = Path(source)
+                if source_path.exists():
+                    source_obj = source_path
+                else:
                     source_obj = source
             
             # Execute query
@@ -175,15 +176,16 @@ def explore(
         
         try:
             # Determine source type
-            source_path = Path(source)
-            if source_path.exists():
-                source_obj = source_path
-            else:
-                # Try to parse as JSON string
-                try:
-                    import json
-                    source_obj = json.loads(source)
-                except json.JSONDecodeError:
+            # First try to parse as JSON, then check if it's a file path
+            try:
+                import json
+                source_obj = json.loads(source)
+            except (json.JSONDecodeError, TypeError):
+                # Not valid JSON, check if it's a file path
+                source_path = Path(source)
+                if source_path.exists():
+                    source_obj = source_path
+                else:
                     source_obj = source
             
             # Build tree
