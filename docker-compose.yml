@@ -71,13 +71,14 @@ services:
 
   # JSON Server (simple REST from JSON file)
   json-server:
-    image: vimagick/json-server:latest
+    image: node:20-alpine
     container_name: json-server
     ports:
       - "3001:3000"
     volumes:
-      - ./mocks/json-server/db.json:/data/db.json
-    command: --host 0.0.0.0
+      - ./mocks/json-server:/app
+    working_dir: /app
+    command: ["sh", "-c", "npm install -g json-server && json-server --host 0.0.0.0 --port 3000 db.json"]
     networks:
       - api-network
 

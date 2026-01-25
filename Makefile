@@ -138,24 +138,24 @@ examples:
 	@sleep 5
 	@echo ""
 	@echo "=== REST API Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/rest/basic_rest.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.rest.basic_rest
 	@echo ""
 	@echo "=== GraphQL Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/graphql/basic_graphql.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.graphql.basic_graphql
 	@echo ""
 	@echo "=== WebSocket Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/websocket/basic_websocket.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.websocket.basic_websocket
 	@echo ""
 	@echo "=== File-based Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/file/basic_file.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.file.basic_file
 	@echo ""
 	@echo "=== Tree Navigation Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/tree/tree_navigation.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.tree.tree_navigation
 	@echo ""
 	@echo "=== Validation Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/validation/validation_examples.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.validation.validation_examples
 	@echo ""
 	@echo "=== Advanced Combined Examples ==="
-	docker-compose run --rm --entrypoint bash api-tester -c "cd /app && python examples/combined/advanced_examples.py"
+	docker-compose run --rm --entrypoint python api-tester -m examples.combined.advanced_examples
 	@echo ""
 	@echo "=== All Examples Complete ==="
