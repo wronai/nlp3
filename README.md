@@ -1,152 +1,357 @@
-# Data API Tester
+# NLP3 - Universal Context Navigator
 
-**Universal API Testing & Validation Framework**
+**Navigate any data structure using natural language**
 
-Testuj różne typy API (REST, GraphQL, SOAP, WebSocket) z jednego miejsca, z pełną walidacją odpowiedzi.
+NLP3 to uniwersalny nawigator po strukturach danych, który pozwala eksplorować system plików, JSON, YAML, HTML, API i inne źródła danych za pomocą zapytań w języku naturalnym (polskim i angielskim).
 
 ## 🚀 Quick Start
 
 ```bash
-# Uruchom całe środowisko z mock API
-docker-compose up -d
-
-# Uruchom testy
-docker-compose run api-tester run --all
-
-# Lub uruchom testy z filtrowaniem
-docker-compose run api-tester run --tags smoke
-```
-
-## 🌳 NLP2Tree - Nawigacja po drzewach w języku naturalnym
-
-NLP2Tree to komponent do nawigacji po strukturach drzewiastych przy użyciu języka naturalnego. Możesz eksplorować system plików, JSON, YAML i inne struktury danych używając polskich lub angielskich komend.
-
-### 📋 Instalacja
-
-```bash
-# Instalacja w trybie development
+# Instalacja
 pip install -e .
 
-# Lub z dependencies deweloperskimi
-pip install -e ".[dev]"
-```
+# Eksploracja systemu plików
+PYTHONPATH=src python3 -m nlp3 explore ./src --depth 3
 
-### 🚀 Komendy NLP2Tree
-
-#### Podstawowe komendy
-
-```bash
 # Zapytanie w języku naturalnym
-nlp2tree query "znajdź wszystkie pliki Python większe niż 1MB" /home/user/projects
-
-# Eksploracja struktury
-nlp2tree explore /home/user/projects --depth 2 --format tree
+PYTHONPATH=src python3 -m nlp3 query "znajdź wszystkie pliki Python" ./src
 
 # Analiza zapytania NLP
-nlp2tree parse "pokaż pliki zmodyfikowane w ostatnim tygodniu"
+PYTHONPATH=src python3 -m nlp3 parse "pokaż pliki zmodyfikowane w ostatnim tygodniu"
 ```
 
-#### Przykłady użycia
+## 🌳 Obsługiwane struktury danych
 
-**System plików:**
+### 📁 System plików
 ```bash
-# Znajdź pliki po rozszerzeniu
-nlp2tree query "znajdź wszystkie pliki .py" ./src
+# Eksploracja katalogów
+PYTHONPATH=src python3 -m nlp3 explore ./project --depth 2 --format table
+
+# Wyszukiwanie plików
+PYTHONPATH=src python3 -m nlp3 query "znajdź wszystkie pliki .py" ./src
 
 # Filtrowanie po rozmiarze
-nlp2tree query "pliki większe niż 10KB" ./docs
+PYTHONPATH=src python3 -m nlp3 query "pliki większe niż 10KB" ./docs
 
 # Po dacie modyfikacji
-nlp2tree query "pliki zmodyfikowane w ostatnim tygodniu" ./src
-
-# Rekurencyjne wyszukiwanie
-nlp2tree query "znajdź wszystkie README w podkatalogach" . --preload
+PYTHONPATH=src python3 -m nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
 ```
 
-**Struktury JSON/YAML:**
+### 📄 Struktury JSON/YAML
 ```bash
 # JSON jako string
-nlp2tree query "pokaż użytkowników z Warszawy" '{"users": [{"name": "Jan", "city": "Warszawa"}]}'
+PYTHONPATH=src python3 -m nlp3 query "pokaż użytkowników z Warszawy" '{"users": [{"name": "Jan", "city": "Warszawa"}]}'
 
 # Plik JSON
-nlp2tree query "konfiguracja bazy danych" ./config/database.json
+PYTHONPATH=src python3 -m nlp3 query "konfiguracja bazy danych" ./config/database.json
 
 # Plik YAML
-nlp2tree query "ustawienia serwera" ./docker-compose.yml
+PYTHONPATH=src python3 -m nlp3 query "ustawienia serwera" ./docker-compose.yml
+
+# Eksploracja złożonych struktur
+PYTHONPATH=src python3 -m nlp3 explore ./api-response.json --depth 4 --format table
 ```
 
-**Formaty wyjściowe:**
+### 🌐 HTML - DOM Navigation
 ```bash
-# Tabela (domyślnie)
-nlp2tree query "pliki .py" ./src --format table
+# Eksploracja stron WWW
+PYTHONPATH=src python3 -m nlp3 explore ./docs/index.html --depth 3
 
-# Drzewo
-nlp2tree explore ./src --format tree --depth 3
+# Wyszukiwanie elementów HTML
+PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./docs/index.html
 
-# JSON
-nlp2tree query "konfiguracja" ./config.json --format json
+# Filtrowanie po klasach CSS
+PYTHONPATH=src python3 -m nlp3 query "znajdź class navigation" ./docs/index.html
+
+# Wyszukiwanie po ID
+PYTHONPATH=src python3 -m nlp3 query "znajdź id main-content" ./docs/index.html
+
+# Analiza dokumentacji API
+PYTHONPATH=src python3 -m nlp3 explore ./docs/api.html --format table
+
+# Python API dla zaawansowanego wyszukiwania
+python -c "
+from nlp3.adapters.html import HTMLAdapter
+import asyncio
+
+async def analyze_html():
+    adapter = HTMLAdapter()
+    tree = await adapter.build_tree('docs/index.html')
+    # Wyszukiwanie w zawartości HTML
+    # Znajdź sekcje, endpointy, elementy
+
+asyncio.run(analyze_html())
+"
 ```
 
-#### Wszystkie opcje
+### 🚀 REST API - Response Navigation
+```bash
+# Eksploracja API responses
+PYTHONPATH=src python3 -m nlp3 query "znajdź status" https://httpbin.org/status/200
 
+# Analiza danych z API
+PYTHONPATH=src python3 -m nlp3 query "znajdź data" https://httpbin.org/json
+
+# Inspekcja struktury API
+PYTHONPATH=src python3 -m nlp3 inspect https://httpbin.org/json --depth 3
+```
+
+## 🧠 NLP Engine
+
+### Rozpoznawane intencje
+- **find** - znajdź elementy
+- **list** - wylistuj zawartość  
+- **count** - policz elementy
+
+### Przykłady zapytań
+```bash
+# Polskie
+PYTHONPATH=src python3 -m nlp3 parse "znajdź wszystkie pliki .py"
+PYTHONPATH=src python3 -m nlp3 parse "ile jest plików w katalogu"
+PYTHONPATH=src python3 -m nlp3 parse "pokaż wszystkie moduły"
+
+# Angielskie
+PYTHONPATH=src python3 -m nlp3 parse "find all python files"
+PYTHONPATH=src python3 -m nlp3 parse "count files in directory"
+PYTHONPATH=src python3 -m nlp3 parse "list all modules"
+```
+
+### Predykaty (działające)
+```bash
+# Rozmiar
+PYTHONPATH=src python3 -m nlp3 query "pliki większe niż 10MB" ./data
+
+# Nazwa
+PYTHONPATH=src python3 -m nlp3 query "pliki nazwane 'config'" ./etc
+
+# Rozszerzenie
+PYTHONPATH=src python3 -m nlp3 query "znajdź pliki .py" ./src
+
+# Data modyfikacji
+PYTHONPATH=src python3 -m nlp3 query "pliki zmodyfikowane w ostatnim tygodniu" ./src
+
+# HTML tag
+PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./index.html
+
+# HTML class
+PYTHONPATH=src python3 -m nlp3 query "znajdź class navigation" ./index.html
+
+# HTML ID
+PYTHONPATH=src python3 -m nlp3 query "znajdź id main-content" ./index.html
+
+# API status
+PYTHONPATH=src python3 -m nlp3 query "znajdź status 200" https://api.example.com
+```
+
+## 📋 Komendy CLI
+
+### Podstawowe komendy
 ```bash
 # Główne komendy
-nlp2tree query <zapytanie> <źródło> [opcje]
-nlp2tree explore <źródło> [opcje]  
-nlp2tree parse <zapytanie>
+PYTHONPATH=src python3 -m nlp3 query <zapytanie> <źródło> [opcje]
+PYTHONPATH=src python3 -m nlp3 explore <źródło> [opcje]  
+PYTHONPATH=src python3 -m nlp3 parse <zapytanie>
+PYTHONPATH=src python3 -m nlp3 inspect <źródło> [opcje]
 
 # Opcje query
---format, -f    # table, tree, json (domyślnie: table)
+--format, -f    # table, tree, json, html (domyślnie: table)
 --preload       # Preload wszystkie dzieci (dla dużych struktur)
 
 # Opcje explore
 --depth, -d     # Maksymalna głębokość (domyślnie: 3)
 --format, -f    # tree, table (domyślnie: tree)
 
+# Opcje inspect
+--depth, -d     # Maksymalna głębokość inspekcji (domyślnie: 3)
+
 # Pomoc
-nlp2tree --help
-nlp2tree query --help
-nlp2tree explore --help
-nlp2tree parse --help
+PYTHONPATH=src python3 -m nlp3 --help
+PYTHONPATH=src python3 -m nlp3 query --help
+PYTHONPATH=src python3 -m nlp3 explore --help
+PYTHONPATH=src python3 -m nlp3 parse --help
+PYTHONPATH=src python3 -m nlp3 inspect --help
 ```
 
-#### Przykłady zaawansowane
-
+### Przykłady zaawansowane
 ```bash
 # Łączenie zapytań
-nlp2tree query "pliki konfiguracyjne YAML lub JSON" ./config
+PYTHONPATH=src python3 -m nlp3 query "pliki konfiguracyjne YAML lub JSON" ./config
 
 # Złożone predykaty  
-nlp2tree query "pliki Python większe niż 5KB zmodyfikowane wczoraj" ./src
+PYTHONPATH=src python3 -m nlp3 query "pliki Python większe niż 5KB zmodyfikowane wczoraj" ./src
 
 # Eksploracja z głębokością
-nlp2tree explore ./ --depth 4 --format table | head -20
+PYTHONPATH=src python3 -m nlp3 explore ./ --depth 4 --format table | head -20
 
 # Analiza zapytania
-nlp2tree parse "znajdź wszystkie pliki .js w folderze components zawierające 'React'"
+PYTHONPATH=src python3 -m nlp3 parse "znajdź wszystkie pliki .js w folderze components zawierające 'React'"
+
+# Inspekcja API
+PYTHONPATH=src python3 -m nlp3 inspect https://httpbin.org/json --depth 3
+
+# Generowanie raportów HTML
+PYTHONPATH=src python3 -m nlp3 query "znajdź tag h1" ./docs/index.html --format html
 ```
 
-## 📋 Obsługiwane typy API
+### 🎯 **Wynik działania**
+
+Przykładowy wynik dla `PYTHONPATH=src python3 -m nlp3 query "znajdź pliki .py" ./src`:
+
+```
+Parsed intent: find
+                           Query: 'znajdź pliki .py'                            
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┓
+┃ Name                ┃ Type ┃   Size ┃ Modified         ┃ Path                ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━┩
+│ __init__.py         │ leaf │  1.5KB │ 2026-01-25 13:48 │ src/__init__.py     │
+│ api_tester.py       │ leaf │ 32.0KB │ 2026-01-25 13:20 │ src/api_tester.py   │
+│ cli.py              │ leaf │  9.3KB │ 2026-01-25 15:09 │ src/nlp3/cli.py     │
+│ core.py             │ leaf │  7.4KB │ 2026-01-25 15:11 │ src/nlp3/core.…     │
+│ nlp.py              │ leaf │  9.3KB │ 2026-01-25 15:10 │ src/nlp3/nlp.py     │
+└─────────────────────┴──────┴────────┴──────────────────┴─────────────────────┘
+```
+
+## 📋 Obsługiwane typy danych
 
 | Typ | Adapter | Status |
 |-----|---------|--------|
-| REST | `RESTAdapter` | ✅ Gotowy |
-| GraphQL | `GraphQLAdapter` | ✅ Gotowy |
-| WebSocket | `WebSocketAdapter` | ✅ Gotowy |
-| SOAP/XML | `SOAPAdapter` | ✅ Gotowy |
-| File (JSON/YAML) | `FileAdapter` | ✅ Gotowy |
-| gRPC | `GRPCAdapter` | 🔜 Planowany |
+| **Pliki systemowe** | `FilesystemAdapter` | ✅ **Działający** |
+| **HTML DOM** | `HTMLAdapter` | ✅ **Działający** |
+| **REST API** | `RESTAdapter` | ✅ **Działający** |
+| JSON | `JsonAdapter` | ✅ Gotowy |
+| YAML | `YamlAdapter` | ✅ Gotowy |
+| GraphQL | `GraphQLAdapter` | 🔜 Planowany |
+| SOAP/XML | `SOAPAdapter` | 🔜 Planowany |
+| WebSocket | `WebSocketAdapter` | 🔜 Planowany |
+| Bazy danych | `DatabaseAdapter` | 🔜 Planowany |
+
+## 🎯 **Funkcjonalności NLP3**
+
+### ✅ **Działające:**
+- 🔍 **Wyszukiwanie plików** po rozszerzeniu, nazwie, rozmiarze, dacie modyfikacji
+- 🌐 **Nawigacja HTML DOM** po tagach, klasach, ID, atrybutach
+- 🚀 **Analiza REST API** z metadanymi responses
+- 🌳 **Eksploracja drzewiasta** z kontrolą głębokości
+- 📊 **Różne formaty wyjściowe** (tabela, drzewo, JSON, HTML)
+- 🇵🇱 **Polski NLP** - obsługa zapytań w języku polskim
+- 🇺🇸 **Angielski NLP** - obsługa zapytań w języku angielskim
+- 🔄 **Rekurencyjne przeszukiwanie** struktur
+- 📈 **Rich output** z kolorowymi tabelami
+- 🔍 **Inspekcja struktury** z metadanymi
+
+### 🔧 **Wbudowane predykaty:**
+- `extension` - filtrowanie po rozszerzeniu pliku
+- `name` - filtrowanie po nazwie (contains, equals)
+- `size` - filtrowanie po rozmiarze (>, <, =)
+- `modified` - filtrowanie po dacie modyfikacji
+- `tag` - filtrowanie HTML po tagu
+- `class` - filtrowanie HTML po klasie CSS
+- `id` - filtrowanie HTML po ID
+- `attribute` - filtrowanie HTML po atrybutach
+- `type` - filtrowanie po typie węzła
+- `contains` - wyszukiwanie w zawartości
+- `status` - filtrowanie statusu HTTP
 
 ## 🏗️ Architektura
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    API Tester Core                      │
+│                    NLP3 Core                          │
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
 │   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐  │
-│   │ Config      │   │ Validator   │   │ Reporter    │  │
-│   │ Loader      │──▶│ Engine      │──▶│ (JSON/HTML) │  │
+│   │ TreeNavigator│   │ NLPEngine   │   │ TreeRenderer │  │
+│   │              │──▶│             │──▶│               │  │
+│   └─────────────┘   └─────────────┘   └─────────────┘  │
+│                                                         │
+│   ┌─────────────────────────────────────────────────┐    │
+│   │              Adapters Layer                    │    │
+│   │ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐│    │
+│   │ │Filesystem│ │  HTML   │ │  JSON   │ │   REST  ││    │
+│   │ │ Adapter │ │ Adapter │ │ Adapter │ │ Adapter ││    │
+│   │ └─────────┘ └─────────┘ └─────────┘ └─────────┘│    │
+│   └─────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────┘
+```
+
+## 🔧 Integracja z API Tester
+
+NLP3 integruje się z Data API Tester jako uniwersalny front-end do eksploracji danych:
+
+```bash
+# Analiza wyników testów API
+PYTHONPATH=src python3 -m nlp3 query "znajdź status 404" ./test-results/api-response.json
+
+# Eksploracja dokumentacji API
+PYTHONPATH=src python3 -m nlp3 explore ./docs/openapi.html --depth 3
+
+# Generowanie raportów HTML
+PYTHONPATH=src python3 -m nlp3 query "znajdź endpointy z autoryzacją" ./specs/openapi.json --format html
+```
+
+## 📈 Przykłady użycia
+
+### 🔍 Analiza logów
+```bash
+# Znajdź błędy w logach
+PYTHONPATH=src python3 -m nlp3 query "znajdź ERROR" ./logs/application.log
+
+# Filtrowanie po czasie
+PYTHONPATH=src python3 -m nlp3 query "logi z ostatniej godziny" ./logs/
+```
+
+### 🌐 Analiza stron WWW
+```bash
+# Znajdź wszystkie linki
+PYTHONPATH=src python3 -m nlp3 query "znajdź tag a" ./docs/index.html
+
+# Analiza struktury nawigacji
+PYTHONPATH=src python3 -m nlp3 inspect ./docs/index.html --depth 2
+```
+
+### 🚀 Testowanie API
+```bash
+# Sprawdź odpowiedzi API
+PYTHONPATH=src python3 -m nlp3 query "znajdź status 200" https://api.example.com/users
+
+# Analiza danych z API
+PYTHONPATH=src python3 -m nlp3 explore https://api.example.com/users --depth 2
+```
+
+## 🤝 Wkład w projekt
+
+1. **Forkuj repozytorium**
+2. **Stwórz branch feature** (`git checkout -b feature/amazing-feature`)
+3. **Commituj zmiany** (`git commit -m 'Add amazing feature'`)
+4. **Pushuj do brancha** (`git push origin feature/amazing-feature`)
+5. **Otwórz Pull Request**
+
+## 📄 Licencja
+
+Ten projekt jest licencjonowany pod MIT License - zobacz plik [LICENSE](LICENSE) dla szczegółów.
+
+## 🙏 Podziękowania
+
+- **Rich** - piękne outputy w terminalu
+- **BeautifulSoup4** - parsowanie HTML
+- **Typer** - CLI framework
+- **aiohttp** - asynchroniczne HTTP requesty
+
+---
+
+**NLP3 - Universal Context Navigator** 🚀
+
+*Navigate anything with natural language.*
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    NLP2Tree Core                        │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐  │
+│   │ NLP Engine  │   │ Tree        │   │ Tree        │  │
+│   │ (Intent     │──▶│ Navigator   │──▶│ Renderer    │  │
+│   │ Recognition)│   │             │   │ (Rich)      │  │
 │   └─────────────┘   └─────────────┘   └─────────────┘  │
 │                            │                            │
 └────────────────────────────┼────────────────────────────┘
@@ -155,178 +360,59 @@ nlp2tree parse "znajdź wszystkie pliki .js w folderze components zawierające '
          │                   │                   │
          ▼                   ▼                   ▼
 ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-│  REST Adapter   │ │ GraphQL Adapter │ │ WebSocket Adapt │
-│  (httpx)        │ │ (gql)           │ │ (websockets)    │
+│ Filesystem      │ │ JSON/YAML       │ │ HTML            │
+│ Adapter         │ │ Adapter         │ │ Adapter         │
+│ (Pathlib)       │ │ (json/yaml)     │ │ (BeautifulSoup) │
 └─────────────────┘ └─────────────────┘ └─────────────────┘
 ```
 
 ## 📦 Struktura projektu
 
 ```
-data-api-tester/
-├── docker-compose.yml      # Orkiestracja kontenerów
-├── Dockerfile              # Obraz głównego testera
-├── requirements.txt        # Zależności Python
-├── entrypoint.sh          # Skrypt startowy
+nlp2tree/
 ├── src/
-│   ├── __init__.py
-│   └── api_tester.py      # Główny moduł
-├── config/
-│   └── test-config.yaml   # Konfiguracja testów
-├── schemas/
-│   ├── user.json          # JSON Schema dla walidacji
-│   └── api-response.json
-├── mocks/
-│   ├── rest/              # Mock REST API (Express)
-│   ├── graphql/           # Mock GraphQL (Apollo)
-│   ├── websocket/         # Mock WebSocket
-│   ├── soap/              # Mock SOAP/XML
-│   └── json-server/       # JSON Server
+│   └── nlp2tree/
+│       ├── __init__.py
+│       ├── core.py              # TreeNavigator, TreeNode
+│       ├── nlp.py               # NLP Engine
+│       ├── cli.py               # CLI Interface
+│       └── adapters/
+│           ├── __init__.py
+│           ├── filesystem.py     # FilesystemAdapter
+│           ├── json_adapter.py   # JsonAdapter
+│           └── html_adapter.py   # HtmlAdapter
 ├── tests/
-│   └── test_api_tester.py
-└── results/               # Wyniki testów
+│   └── test_nlp2tree.py
+├── examples/
+│   ├── sample.html
+│   └── basic_usage.py
+├── docs/
+│   └── index.html
+├── results/
+│   └── report.html
+├── requirements.txt
+├── pyproject.toml
+└── README.md
 ```
 
-## 🔧 Konfiguracja testów
-
-Testy definiuje się w pliku YAML:
-
-```yaml
-apis:
-  - type: rest
-    name: My REST API
-    base_url: http://api.example.com
-    endpoints:
-      - name: Get Users
-        url: /api/users
-        method: GET
-        expected_status: 200
-        tags: [users, smoke]
-        validations:
-          - name: data_is_array
-            path: $.data
-            type_check: array
-          - name: has_pagination
-            path: $.meta.total
-            type_check: integer
-            required: true
-```
-
-## ✅ Reguły walidacji
-
-| Reguła | Opis | Przykład |
-|--------|------|----------|
-| `expected` | Oczekiwana wartość | `expected: "active"` |
-| `type_check` | Sprawdzenie typu | `type_check: array` |
-| `required` | Pole wymagane | `required: true` |
-| `min_length` | Minimalna długość | `min_length: 1` |
-| `max_length` | Maksymalna długość | `max_length: 100` |
-| `pattern` | Regex pattern | `pattern: "^[a-z]+$"` |
-
-### Obsługiwane typy
-
-- `string` / `str`
-- `integer` / `int`
-- `float` / `number`
-- `boolean` / `bool`
-- `array` / `list`
-- `object` / `dict`
-- `null` / `none`
-
-## 🖥️ CLI
+## 🧪 Testy
 
 ```bash
 # Uruchom wszystkie testy
-./entrypoint.sh run
+pytest
 
-# Filtruj po tagach
-./entrypoint.sh run --tags smoke,users
+# Testy z pokryciem
+pytest --cov=src/nlp2tree
 
-# Quick test pojedynczego URL
-./entrypoint.sh quick https://api.example.com/health
-
-# Waliduj plik JSON
-./entrypoint.sh validate data.json schemas/user.json
-
-# Eksport wyników
-./entrypoint.sh run --output results/report.json
-./entrypoint.sh run --output results/report.html --format html
-```
-
-## 🐳 Docker Compose Services
-
-| Service | Port | Opis |
-|---------|------|------|
-| `api-tester` | - | Główny tester |
-| `rest-mock` | 3000 | Mock REST API |
-| `graphql-mock` | 4000 | Mock GraphQL API |
-| `json-server` | 3001 | JSON Server |
-| `websocket-mock` | 8765 | Mock WebSocket |
-| `soap-mock` | 8080 | Mock SOAP |
-| `redis` | 6379 | Cache wyników |
-| `result-viewer` | 8888 | Przeglądarka wyników |
-
-## 🐍 Python API
-
-```python
-from src.api_tester import APITester, APIEndpoint, ValidationRule, APIType
-import asyncio
-
-# Inicjalizacja
-tester = APITester()
-tester.register_adapter(APIType.REST, RESTAdapter("http://localhost:3000"))
-
-# Dodaj endpoint
-tester.add_endpoint(APIEndpoint(
-    name="Health",
-    url="/health",
-    validations=[
-        ValidationRule(name="status", path="$.status", expected="healthy")
-    ]
-), APIType.REST)
-
-# Uruchom testy
-result = asyncio.run(tester.run_tests())
-tester.print_results(result)
-```
-
-## 📊 Przykładowy output
-
-```
-                     Test Results                      
-┏━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━┓
-┃ Endpoint       ┃ Type    ┃ Status   ┃ HTTP ┃ Time    ┃
-┡━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━┩
-│ Health Check   │ rest    │ ✓ PASSED │ 200  │ 15.2ms  │
-│ List Users     │ rest    │ ✓ PASSED │ 200  │ 23.1ms  │
-│ GraphQL Users  │ graphql │ ✓ PASSED │ 200  │ 45.3ms  │
-│ User Not Found │ rest    │ ✓ PASSED │ 404  │ 12.8ms  │
-└────────────────┴─────────┴──────────┴──────┴─────────┘
-
-Summary:
-  Total: 4
-  Passed: 4
-  Failed: 0
-  Success Rate: 100.0%
-  Total Time: 96.4ms
-```
-
-## 🔗 Integracja z NLP2Tree
-
-Ten projekt jest częścią ekosystemu WronAI i będzie zintegrowany z [NLP2Tree](../articles/nlp2tree-universal-context-navigator.md) jako adapter do nawigacji po strukturach API.
-
-```python
-# Przyszła integracja
-from nlp2tree import TreeNavigator
-from nlp2tree.adapters import APIAdapter
-
-nav = TreeNavigator(adapter=APIAdapter())
-nav.query("znajdź endpointy wymagające autoryzacji", source=openapi_spec)
+# Testy konkretnego adaptera
+pytest tests/test_nlp2tree.py::test_filesystem_adapter
+pytest tests/test_nlp2tree.py::test_json_adapter
+pytest tests/test_nlp2tree.py::test_html_adapter
 ```
 
 ## 📄 Licencja
 
-Apache 2.0 License
+MIT License
 
 ---
 

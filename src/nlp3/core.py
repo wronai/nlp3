@@ -239,5 +239,43 @@ class TreeNavigator:
                 if predicate.operator == "<":
                     if node.metadata.modified < days_ago:
                         return False
+            
+            elif predicate.type == PredicateType.TAG:
+                # Check HTML tag
+                if not node.metadata.extra or 'tag' not in node.metadata.extra:
+                    return False
+                if node.metadata.extra['tag'] != predicate.value:
+                    return False
+            
+            elif predicate.type == PredicateType.CLASS:
+                # Check HTML class
+                if not node.metadata.extra or 'class' not in node.metadata.extra:
+                    return False
+                classes = node.metadata.extra['class']
+                if isinstance(classes, list):
+                    if predicate.value not in classes:
+                        return False
+                elif isinstance(classes, str):
+                    if predicate.value not in classes.split():
+                        return False
+            
+            elif predicate.type == PredicateType.ID:
+                # Check HTML ID
+                if not node.metadata.extra or 'id' not in node.metadata.extra:
+                    return False
+                if node.metadata.extra['id'] != predicate.value:
+                    return False
+            
+            elif predicate.type == PredicateType.ATTRIBUTE:
+                # Check HTML attribute
+                if not node.metadata.extra or 'attributes' not in node.metadata.extra:
+                    return False
+                
+                # Parse attribute value (format: "name=value")
+                if '=' in predicate.value:
+                    attr_name, attr_value = predicate.value.split('=', 1)
+                    attrs = node.metadata.extra['attributes']
+                    if attr_name not in attrs or attrs[attr_name] != attr_value:
+                        return False
         
         return True

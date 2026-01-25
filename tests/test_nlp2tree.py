@@ -6,9 +6,9 @@ from pathlib import Path
 import tempfile
 import os
 
-from src.nlp2tree.core import TreeNavigator, NodeType, NodeMetadata
-from src.nlp2tree.adapters import FilesystemAdapter, JsonAdapter
-from src.nlp2tree.nlp import NLPEngine, IntentType, PredicateType
+from src.nlp3.core import TreeNavigator, NodeType, NodeMetadata
+from src.nlp3.adapters import FilesystemAdapter, JsonAdapter
+from src.nlp3.nlp import NLPEngine, IntentType, PredicateType
 
 
 class TestNLPEngine:

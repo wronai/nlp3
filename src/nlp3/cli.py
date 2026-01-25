@@ -1,4 +1,4 @@
-"""CLI Interface for NLP2Tree"""
+"""CLI Interface for NLP3"""
 
 import asyncio
 import typer
@@ -7,13 +7,15 @@ from rich.table import Table
 from rich.tree import Tree as RichTree
 from typing import Optional, Any
 from pathlib import Path
+from datetime import datetime
 
 from .core import TreeNavigator, TreeNode, NodeType
 from .nlp import NLPEngine
-from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HtmlAdapter
+from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HTMLAdapter, RESTAdapter
+from .output.html import HTMLRenderer
 
 
-app = typer.Typer(help="NLP2Tree - Universal Tree Context Navigator")
+app = typer.Typer(help="NLP3 - Universal Context Navigator")
 console = Console()
 
 
@@ -94,10 +96,11 @@ class TreeRenderer:
 def create_navigator() -> TreeNavigator:
     """Create and configure TreeNavigator with adapters"""
     navigator = TreeNavigator()
-    # HTML adapter should be registered before filesystem for HTML files
-    navigator.register_adapter(HtmlAdapter())
-    navigator.register_adapter(JsonAdapter())
-    navigator.register_adapter(YamlAdapter())
+    # Order matters - more specific adapters first
+    navigator.register_adapter(RESTAdapter())  # Most specific for URLs
+    navigator.register_adapter(HTMLAdapter())  # HTML files
+    navigator.register_adapter(JsonAdapter())  # JSON files
+    navigator.register_adapter(YamlAdapter())  # YAML files
     navigator.register_adapter(FilesystemAdapter())  # Most generic, last
     return navigator
 
@@ -106,7 +109,7 @@ def create_navigator() -> TreeNavigator:
 def query(
     query_text: str = typer.Argument(..., help="Natural language query"),
     source: str = typer.Argument(..., help="Data source (path, URL, etc.)"),
-    format_output: str = typer.Option("table", "--format", "-f", help="Output format (table, tree, json)"),
+    format_output: str = typer.Option("table", "--format", "-f", help="Output format (table, tree, json, html)"),
     preload: bool = typer.Option(False, "--preload", help="Preload all children"),
 ):
     """Execute natural language query on data source"""
@@ -158,6 +161,18 @@ def query(
                         }
                     })
                 console.print(json.dumps(output, indent=2))
+            elif format_output == "html":
+                html_content = HTMLRenderer.render_tree(results, f"Query: '{query_text}'")
+                
+                # Save to file or print to console?
+                output_file = f"nlp3_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
+                with open(output_file, 'w', encoding='utf-8') as f:
+                    f.write(html_content)
+                console.print(f"[green]HTML report saved to: {output_file}[/green]")
+            else:
+                console.print(f"[red]Unknown format: {format_output}[/red]")
+                console.print("Available formats: table, tree, json, html")
+                raise typer.Exit(1)
             
         except Exception as e:
             console.print(f"[red]Error: {e}[/red]")
@@ -219,6 +234,103 @@ def explore(
             raise typer.Exit(1)
     
     asyncio.run(run_explore())
+
+
+@app.command()
+def inspect(
+    source: str = typer.Argument(..., help="Data source to inspect"),
+    depth: int = typer.Option(3, "--depth", "-d", help="Inspection depth"),
+):
+    """Inspect data source structure and metadata"""
+    async def run_inspect():
+        navigator = create_navigator()
+        
+        try:
+            # Determine source type
+            try:
+                import json
+                source_obj = json.loads(source)
+            except (json.JSONDecodeError, TypeError):
+                # Not valid JSON, check if it's a file path
+                source_path = Path(source)
+                if source_path.exists():
+                    source_obj = source_path
+                else:
+                    source_obj = source
+            
+            # Build tree
+            adapter = navigator._find_adapter(source_obj)
+            if not adapter:
+                console.print(f"[red]No adapter found for source: {type(source_obj)}[/red]")
+                raise typer.Exit(1)
+            
+            tree = await adapter.build_tree(source_obj, preload=True)
+            
+            # Show inspection info
+            console.print(f"[bold blue]🔍 Inspecting: {source}[/bold blue]")
+            console.print(f"[dim]Adapter: {type(adapter).__name__}[/dim]")
+            console.print()
+            
+            # Tree structure
+            def inspect_node(node: TreeNode, current_depth: int = 0):
+                if current_depth >= depth:
+                    return
+                
+                indent = "  " * current_depth
+                
+                # Node info
+                node_info = f"{node.name} ({node.node_type.value})"
+                if node.metadata.size:
+                    size = node.metadata.size
+                    if size < 1024:
+                        size_str = f"{size}B"
+                    elif size < 1024**2:
+                        size_str = f"{size/1024:.1f}KB"
+                    else:
+                        size_str = f"{size/1024**2:.1f}MB"
+                    node_info += f" [dim]{size_str}[/dim]"
+                
+                console.print(f"{indent}📁 {node_info}")
+                
+                # Extra metadata
+                if node.metadata.extra:
+                    for key, value in node.metadata.extra.items():
+                        if key in ['tag', 'type', 'class', 'id']:
+                            console.print(f"{indent}   {key}: {value}")
+                
+                # Children count
+                children = list(node.children())
+                if children:
+                    console.print(f"{indent}   └─ {len(children)} children")
+                    
+                    # Recursively inspect
+                    for child in children[:5]:  # Limit to first 5 children
+                        inspect_node(child, current_depth + 1)
+                    
+                    if len(children) > 5:
+                        console.print(f"{indent}     ... and {len(children) - 5} more")
+            
+            inspect_node(tree)
+            
+            # Summary
+            def count_nodes(node: TreeNode) -> int:
+                count = 1
+                for child in node.children():
+                    count += count_nodes(child)
+                return count
+            
+            total_nodes = count_nodes(tree)
+            console.print()
+            console.print(f"[bold]Summary:[/bold]")
+            console.print(f"  Total nodes: {total_nodes}")
+            console.print(f"  Tree depth: {depth}")
+            console.print(f"  Root type: {tree.node_type.value}")
+            
+        except Exception as e:
+            console.print(f"[red]Error: {e}[/red]")
+            raise typer.Exit(1)
+    
+    asyncio.run(run_inspect())
 
 
 @app.command()

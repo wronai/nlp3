@@ -24,6 +24,13 @@ class PredicateType(Enum):
     CONTAINS = "contains"
     MODIFIED = "modified"
     EXTENSION = "extension"
+    MIME_TYPE = "mime_type"
+    TAG = "tag"
+    CLASS = "class"
+    ID = "id"
+    ATTRIBUTE = "attribute"
+    STATUS = "status"
+    XPATH = "xpath"
 
 
 @dataclass
@@ -114,6 +121,27 @@ class NLPEngine:
                 r".*\.(\w+)(\s+)(pliki|files)",
                 r"(pliki|files)(\s+)(\.)(\w+)",
                 r".*\.(\w+)(\s+)?$",
+            ],
+            PredicateType.TAG: [
+                r"(tag|znacznik)(\s+)(\w+)",
+                r".*<(\w+)>",
+                r".*(tag|znacznik)(\s+)(\w+)",
+            ],
+            PredicateType.CLASS: [
+                r"(class|klasa)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*class=['\"]([^'\"]+)['\"]",
+            ],
+            PredicateType.ID: [
+                r"(id)(\s+)([\"']?[\w\-]+[\"']?)",
+                r".*id=['\"]([^'\"]+)['\"]",
+            ],
+            PredicateType.ATTRIBUTE: [
+                r"(atrybut|attribute)(\s+)(\w+)(\s+)([\"']?[^\"'\s]+[\"']?)",
+                r".*(\w+)=['\"]([^'\"]+)['\"]",
+            ],
+            PredicateType.STATUS: [
+                r"(status)(\s+)(\d+)",
+                r".*(status)(\s+)(\d+)",
             ],
         }
     
@@ -234,6 +262,32 @@ class NLPEngine:
                 
                 if ext and ext != '.' and ext not in ['pliki', 'files']:
                     return Predicate(type=pred_type, operator="=", value=f".{ext}", confidence=0.8)
+        
+        elif pred_type == PredicateType.TAG:
+            if len(groups) >= 3:
+                tag_name = groups[2]
+                return Predicate(type=pred_type, operator="=", value=tag_name, confidence=0.7)
+        
+        elif pred_type == PredicateType.CLASS:
+            if len(groups) >= 3:
+                class_name = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="contains", value=class_name, confidence=0.7)
+        
+        elif pred_type == PredicateType.ID:
+            if len(groups) >= 3:
+                id_value = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=id_value, confidence=0.7)
+        
+        elif pred_type == PredicateType.ATTRIBUTE:
+            if len(groups) >= 5:
+                attr_name = groups[2]
+                attr_value = groups[4].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=f"{attr_name}={attr_value}", confidence=0.7)
+        
+        elif pred_type == PredicateType.STATUS:
+            if len(groups) >= 3:
+                status_code = int(groups[2])
+                return Predicate(type=pred_type, operator="=", value=status_code, confidence=0.7)
         
         return None
     
