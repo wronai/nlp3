@@ -433,6 +433,7 @@ def function(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search functions in code (shortcut for: nlp3 search function)"""
     # Redirect to search function
@@ -471,6 +472,7 @@ def function_name(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search function names in code"""
     import sys
@@ -509,6 +511,7 @@ def function_content(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search function content/bodies in code"""
     import sys
@@ -547,6 +550,7 @@ def function_input(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search function inputs/parameters in code"""
     import sys
@@ -585,6 +589,7 @@ def function_output(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search function outputs/return values in code"""
     import sys
@@ -623,6 +628,7 @@ def search_class(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search classes in code (shortcut for: nlp3 search search-class)"""
     import sys
@@ -661,6 +667,7 @@ def method(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search methods in code (shortcut for: nlp3 search method)"""
     import sys
@@ -699,6 +706,7 @@ def variable(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search variables in code (shortcut for: nlp3 search variable)"""
     import sys
@@ -737,6 +745,7 @@ def module(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search modules in code (shortcut for: nlp3 search module)"""
     import sys
@@ -775,6 +784,7 @@ def import_(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search imports in code (shortcut for: nlp3 search import)"""
     import sys
@@ -799,6 +809,360 @@ def import_(
         explain=explain,
         json_output=json_output
     )
+
+
+# Grep-like and Find-like commands
+@app.command()
+def filename(
+    query: str = typer.Argument(..., help="Filename search query (like grep -r)"),
+    directory: str = typer.Argument(".", help="Directory to search in (default: current)"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="File patterns to search in"),
+    case_sensitive: bool = typer.Option(False, "--case-sensitive", help="Case sensitive search"),
+    limit: int = typer.Option(50, "--limit", help="Maximum results"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+):
+    """Search filenames (like grep -r)"""
+    try:
+        import time
+        import re
+        import json
+        from pathlib import Path
+        
+        start_time = time.time()
+        
+        # Default file patterns if none specified
+        if not file_patterns:
+            file_patterns = ["*.py", "*.js", "*.ts", "*.java", "*.go", "*.rs", "*.cpp", "*.c", "*.h", "*.hpp", 
+                           "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "*.txt", "*.html", "*.css", "*.toml", "*.cfg", "*.ini"]
+        
+        # Compile regex for search
+        flags = 0 if case_sensitive else re.IGNORECASE
+        query_pattern = re.compile(re.escape(query), flags)
+        
+        results = []
+        search_dir = Path(directory)
+        
+        if not search_dir.exists():
+            console.print(f"[red]Directory not found: {directory}[/red]")
+            raise typer.Exit(1)
+        
+        # Search through files
+        for pattern in file_patterns:
+            for file_path in search_dir.rglob(pattern):
+                # Skip common directories
+                if any(skip_dir in file_path.parts for skip_dir in ['.git', 'venv', '__pycache__', 'node_modules', '.idea', 'dist', 'build', '.pytest_cache']):
+                    continue
+                    
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        for line_num, line in enumerate(f, 1):
+                            if query_pattern.search(line):
+                                # Create a simple result
+                                result = {
+                                    "file_path": str(file_path),
+                                    "line_number": line_num,
+                                    "line_content": line.strip(),
+                                    "score": 1.0
+                                }
+                                results.append(result)
+                                
+                                # Stop if we hit the limit
+                                if len(results) >= limit:
+                                    break
+                    
+                    if len(results) >= limit:
+                        break
+                        
+                except (UnicodeDecodeError, PermissionError, OSError):
+                    # Skip files that can't be read
+                    continue
+                    
+            if len(results) >= limit:
+                break
+        
+        search_time = time.time() - start_time
+        
+        if not results:
+            console.print(f"No results found for: [yellow]{query}[/yellow]")
+            return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(json.dumps(output, indent=2))
+        elif yaml_output:
+            import yaml
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(yaml.dump(output, default_flow_style=False, sort_keys=False))
+        else:
+            console.print(f"Filename search for '[cyan]{query}[/cyan]' in [blue]{directory}[/blue] ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: 📝 Simple Text Search (grep-like)[/dim]")
+            console.print(f"[dim]📁 Patterns: {', '.join(file_patterns)}[/dim]")
+            if explain:
+                console.print(f"[dim]📝 Explanation: Found {len(results)} matches for '{query}' using simple text search[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                console.print(f"{i:2d}. [{result['score']:.3f}] [bold]{result['file_path']}[/bold]")
+                console.print(f"     📄 Line {result['line_number']}")
+                console.print(f"     📝 {result['line_content'][:100]}{'...' if len(result['line_content']) > 100 else ''}")
+                console.print()
+                
+    except Exception as e:
+        console.print(f"❌ [red]Filename search failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
+def path(
+    query: str = typer.Argument(..., help="Path search query (like find)"),
+    directory: str = typer.Argument(".", help="Directory to search in (default: current)"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="File patterns to search in"),
+    case_sensitive: bool = typer.Option(False, "--case-sensitive", help="Case sensitive search"),
+    limit: int = typer.Option(50, "--limit", help="Maximum results"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+):
+    """Search file paths (like find)"""
+    try:
+        import time
+        import json
+        from pathlib import Path
+        
+        start_time = time.time()
+        
+        # Default file patterns if none specified
+        if not file_patterns:
+            file_patterns = ["*"]
+        
+        results = []
+        search_dir = Path(directory)
+        
+        if not search_dir.exists():
+            console.print(f"[red]Directory not found: {directory}[/red]")
+            raise typer.Exit(1)
+        
+        # Search through files
+        for pattern in file_patterns:
+            for file_path in search_dir.rglob(pattern):
+                # Skip common directories
+                if any(skip_dir in file_path.parts for skip_dir in ['.git', 'venv', '__pycache__', 'node_modules', '.idea', 'dist', 'build', '.pytest_cache']):
+                    continue
+                
+                # Check if query matches filename
+                filename = file_path.name
+                if (case_sensitive and query in filename) or (not case_sensitive and query.lower() in filename.lower()):
+                    result = {
+                        "file_path": str(file_path),
+                        "line_number": 0,
+                        "line_content": f"File: {file_path.name}",
+                        "score": 1.0
+                    }
+                    results.append(result)
+                    
+                    # Stop if we hit the limit
+                    if len(results) >= limit:
+                        break
+            
+            if len(results) >= limit:
+                break
+        
+        search_time = time.time() - start_time
+        
+        if not results:
+            console.print(f"No results found for: [yellow]{query}[/yellow]")
+            return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(json.dumps(output, indent=2))
+        elif yaml_output:
+            import yaml
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(yaml.dump(output, default_flow_style=False, sort_keys=False))
+        else:
+            console.print(f"Path search for '[cyan]{query}[/cyan]' in [blue]{directory}[/blue] ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: 📝 Simple Text Search (find-like)[/dim]")
+            console.print(f"[dim]📁 Patterns: {', '.join(file_patterns)}[/dim]")
+            if explain:
+                console.print(f"[dim]📝 Explanation: Found {len(results)} matches for '{query}' using simple text search[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                console.print(f"{i:2d}. [{result['score']:.3f}] [bold]{result['file_path']}[/bold]")
+                console.print(f"     📁 {result['line_content']}")
+                console.print()
+                
+    except Exception as e:
+        console.print(f"❌ [red]Path search failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@app.command()
+def content(
+    query: str = typer.Argument(..., help="Content search query (like grep -r)"),
+    directory: str = typer.Argument(".", help="Directory to search in (default: current)"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="File patterns to search in"),
+    case_sensitive: bool = typer.Option(False, "--case-sensitive", help="Case sensitive search"),
+    limit: int = typer.Option(50, "--limit", help="Maximum results"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+):
+    """Search file contents (like grep -r)"""
+    try:
+        import time
+        import re
+        import json
+        from pathlib import Path
+        
+        start_time = time.time()
+        
+        # Default file patterns if none specified
+        if not file_patterns:
+            file_patterns = ["*.py", "*.js", "*.ts", "*.java", "*.go", "*.rs", "*.cpp", "*.c", "*.h", "*.hpp", 
+                           "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "*.txt", "*.html", "*.css", "*.toml", "*.cfg", "*.ini"]
+        
+        # Compile regex for search
+        flags = 0 if case_sensitive else re.IGNORECASE
+        query_pattern = re.compile(re.escape(query), flags)
+        
+        results = []
+        search_dir = Path(directory)
+        
+        if not search_dir.exists():
+            console.print(f"[red]Directory not found: {directory}[/red]")
+            raise typer.Exit(1)
+        
+        # Search through files
+        for pattern in file_patterns:
+            for file_path in search_dir.rglob(pattern):
+                # Skip common directories
+                if any(skip_dir in file_path.parts for skip_dir in ['.git', 'venv', '__pycache__', 'node_modules', '.idea', 'dist', 'build', '.pytest_cache']):
+                    continue
+                    
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        for line_num, line in enumerate(f, 1):
+                            if query_pattern.search(line):
+                                # Create a simple result
+                                result = {
+                                    "file_path": str(file_path),
+                                    "line_number": line_num,
+                                    "line_content": line.strip(),
+                                    "score": 1.0
+                                }
+                                results.append(result)
+                                
+                                # Stop if we hit the limit
+                                if len(results) >= limit:
+                                    break
+                    
+                    if len(results) >= limit:
+                        break
+                        
+                except (UnicodeDecodeError, PermissionError, OSError):
+                    # Skip files that can't be read
+                    continue
+                    
+            if len(results) >= limit:
+                break
+        
+        search_time = time.time() - start_time
+        
+        if not results:
+            console.print(f"No results found for: [yellow]{query}[/yellow]")
+            return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(json.dumps(output, indent=2))
+        elif yaml_output:
+            import yaml
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(yaml.dump(output, default_flow_style=False, sort_keys=False))
+        else:
+            console.print(f"Content search for '[cyan]{query}[/cyan]' in [blue]{directory}[/blue] ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: 📝 Simple Text Search (grep-like)[/dim]")
+            console.print(f"[dim]📁 Patterns: {', '.join(file_patterns)}[/dim]")
+            if explain:
+                console.print(f"[dim]📝 Explanation: Found {len(results)} matches for '{query}' using simple text search[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                console.print(f"{i:2d}. [{result['score']:.3f}] [bold]{result['file_path']}[/bold]")
+                console.print(f"     📄 Line {result['line_number']}")
+                console.print(f"     📝 {result['line_content'][:100]}{'...' if len(result['line_content']) > 100 else ''}")
+                console.print()
+                
+    except Exception as e:
+        console.print(f"❌ [red]Content search failed: {e}[/red]")
+        raise typer.Exit(1)
 
 
 # Search commands
@@ -989,6 +1353,7 @@ def search(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Smart search - automatically chooses between indexed and text search"""
     try:
@@ -1142,6 +1507,7 @@ def function(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search functions in code"""
     try:
@@ -1294,6 +1660,7 @@ def search_command(
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
     """Search in indexed repository"""
     try:
@@ -1520,6 +1887,8 @@ def text(
     case_sensitive: bool = typer.Option(False, "--case-sensitive", help="Case sensitive search"),
     limit: int = typer.Option(50, "--limit", help="Maximum results"),
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
 ):
     """Simple text search (like grep) with nlp3 interface"""
     try:
@@ -1597,11 +1966,29 @@ def text(
                 "total_results": len(results),
                 "results": results
             }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
             print(json.dumps(output, indent=2))
+        elif yaml_output:
+            import yaml
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using simple text search"
+            print(yaml.dump(output, default_flow_style=False, sort_keys=False))
         else:
             console.print(f"Text search for '[cyan]{query}[/cyan]' in [blue]{directory}[/blue] ({len(results)} results, {search_time:.3f}s):")
             console.print(f"[dim]🔧 Method: 📝 Simple Text Search (grep-like)[/dim]")
             console.print(f"[dim]📁 Patterns: {', '.join(file_patterns)}[/dim]")
+            if explain:
+                console.print(f"[dim]📝 Explanation: Found {len(results)} matches for '{query}' using simple text search[/dim]")
             console.print("─" * 80)
             
             for i, result in enumerate(results, 1):
