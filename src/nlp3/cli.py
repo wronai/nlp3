@@ -48,6 +48,11 @@ def search_callback(
     
     # If no subcommand provided, perform search
     if ctx.invoked_subcommand is None:
+        # Handle query with spaces - check if we have extra args
+        if query is None and len(ctx.args) > 2:
+            # Join all remaining args as query (skip first two: query and directory)
+            query = " ".join(ctx.args[2:])
+        
         if query is None:
             console.print(search_app.get_help())
             raise typer.Exit(1)
