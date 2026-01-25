@@ -108,7 +108,7 @@ def create_navigator() -> TreeNavigator:
     """Create and configure TreeNavigator with adapters"""
     navigator = TreeNavigator()
     # Order matters - more specific adapters first
-    # navigator.register_adapter(UniversalCodeAdapter())  # Universal code parser (highest priority for code) - TEMPORARILY DISABLED
+    navigator.register_adapter(UniversalCodeAdapter())  # Universal code parser (highest priority for code)
     navigator.register_adapter(CodeTreeAdapter())  # Code analysis adapter
     navigator.register_adapter(RESTAdapter())  # Most specific for URLs
     navigator.register_adapter(HTMLAdapter())  # HTML files

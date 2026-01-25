@@ -35,9 +35,12 @@ class CodeTreeNode(TreeNode):
             CodeNodeType.NAMESPACE: NodeType.BRANCH,
         }
         
+        node_type = type_mapping.get(code_node.node_type, NodeType.LEAF)
+        name = code_node.display_name or code_node.name or "unknown"
+        
         super().__init__(
-            name=code_node.display_name or code_node.name or "unknown",
-            node_type=type_mapping.get(code_node.node_type, NodeType.LEAF),
+            name=name,
+            node_type=node_type,
             metadata=CodeNodeMetadata(code_node)
         )
         

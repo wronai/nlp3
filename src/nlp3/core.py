@@ -164,6 +164,37 @@ class TreeNavigator:
         
         results = []
         
+        # Check if we're dealing with code and route appropriately
+        is_code_tree = hasattr(tree, 'code_node') or (
+            hasattr(tree, 'metadata') and 
+            hasattr(tree.metadata, 'language') and 
+            tree.metadata.language != 'unknown'
+        )
+        
+        # For code trees with generic FIND/LIST intents, upgrade to CODE_SEARCH
+        if is_code_tree and parsed_query.intent.type in [IntentType.FIND, IntentType.LIST]:
+            # Extract search terms from query for code search
+            query_text = parsed_query.original.lower()
+            
+            # Create function predicate if "funkcje" or "functions" is mentioned
+            if 'funkcje' in query_text or 'function' in query_text:
+                from .nlp import Intent, Predicate
+                # Create CODE_SEARCH intent with function predicate
+                code_intent = Intent(
+                    type=IntentType.CODE_SEARCH,
+                    confidence=0.8,
+                    target='code_search',
+                    predicates=[
+                        Predicate(
+                            type=PredicateType.FUNCTION,
+                            value='',  # Empty means all functions
+                            operator='contains',
+                            confidence=0.8
+                        )
+                    ]
+                )
+                parsed_query.intent = code_intent
+        
         # Handle code-specific intents
         if parsed_query.intent.type == IntentType.SECURITY_SCAN:
             results = self._handle_security_scan(tree, parsed_query.intent.predicates)
@@ -211,11 +242,6 @@ class TreeNavigator:
             if any(pattern in content for pattern in security_patterns):
                 results.append(node)
         
-        # Debug: Show what we found
-        print(f"DEBUG: Security scan found {len(results)} results")
-        for i, result in enumerate(results[:3]):  # Show first 3
-            print(f"DEBUG: Result {i}: name='{result.name}', type={getattr(result.node_type, 'value', 'unknown')}")
-        
         return results
     
     def _handle_dependency_analysis(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
@@ -239,10 +265,15 @@ class TreeNavigator:
         
         for predicate in predicates:
             if predicate.type == PredicateType.FUNCTION:
-                # Find functions by name
+                # Find functions by name or all functions if empty
                 for node in self._flatten_tree(tree):
-                    if self._is_function_node(node) and node.name and node.name.lower() == predicate.value.lower():
-                        results.append(node)
+                    if self._is_function_node(node):
+                        # If predicate value is empty, return all functions
+                        if not predicate.value or predicate.value == '':
+                            results.append(node)
+                        # Otherwise match by name
+                        elif node.name and node.name.lower() == predicate.value.lower():
+                            results.append(node)
             
             elif predicate.type == PredicateType.CLASS_NAME:
                 # Find classes by name
@@ -362,14 +393,70 @@ class TreeNavigator:
     
     def _is_function_node(self, node: TreeNode) -> bool:
         """Check if node represents a function"""
+        # Check multiple ways to determine if it's a function
+        
+        # 1. Check node_type directly
+        if hasattr(node, 'node_type'):
+            if hasattr(node.node_type, 'value'):
+                if node.node_type.value == 'function' or node.node_type.value == 'method':
+                    return True
+            elif str(node.node_type) in ['function', 'method']:
+                return True
+        
+        # 2. Check metadata
         if hasattr(node, 'metadata') and node.metadata:
-            return node.metadata.get('node_type') == 'function'
+            if hasattr(node.metadata, 'node_type'):
+                if node.metadata.node_type in ['function', 'method']:
+                    return True
+            # Check if metadata is a dict
+            if isinstance(node.metadata, dict):
+                if node.metadata.get('node_type') in ['function', 'method']:
+                    return True
+        
+        # 3. Check code_node for UniversalCodeAdapter
+        if hasattr(node, 'code_node'):
+            if hasattr(node.code_node, 'node_type'):
+                try:
+                    from nlp3.code_model import NodeType as CodeNodeType
+                    return node.code_node.node_type in [CodeNodeType.FUNCTION, CodeNodeType.METHOD]
+                except ImportError:
+                    # Fallback if import fails
+                    return str(node.code_node.node_type) in ['function', 'method']
+        
         return False
     
     def _is_class_node(self, node: TreeNode) -> bool:
         """Check if node represents a class"""
+        # Check multiple ways to determine if it's a class
+        
+        # 1. Check node_type directly
+        if hasattr(node, 'node_type'):
+            if hasattr(node.node_type, 'value'):
+                if node.node_type.value == 'class':
+                    return True
+            elif str(node.node_type) == 'class':
+                return True
+        
+        # 2. Check metadata
         if hasattr(node, 'metadata') and node.metadata:
-            return node.metadata.get('node_type') == 'class'
+            if hasattr(node.metadata, 'node_type'):
+                if node.metadata.node_type == 'class':
+                    return True
+            # Check if metadata is a dict
+            if isinstance(node.metadata, dict):
+                if node.metadata.get('node_type') == 'class':
+                    return True
+        
+        # 3. Check code_node for UniversalCodeAdapter
+        if hasattr(node, 'code_node'):
+            if hasattr(node.code_node, 'node_type'):
+                try:
+                    from nlp3.code_model import NodeType as CodeNodeType
+                    return node.code_node.node_type in [CodeNodeType.CLASS, CodeNodeType.INTERFACE, CodeNodeType.ENUM]
+                except ImportError:
+                    # Fallback if import fails
+                    return str(node.code_node.node_type) in ['class', 'interface', 'enum']
+        
         return False
     
     def _search_tree(self, node: TreeNode, predicates: List, results: List[TreeNode] = None) -> List[TreeNode]:
