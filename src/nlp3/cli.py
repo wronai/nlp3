@@ -25,13 +25,13 @@ app = typer.Typer(help="NLP3 - Universal Context Navigator")
 console = Console()
 
 # Create search subcommand
-search_app = typer.Typer(help="Optimized code search engine", add_completion=False)
+search_app = typer.Typer(help="Optimized code search engine", add_completion=False, invoke_without_command=True)
 app.add_typer(search_app, name="search")
 
-# Add direct search command
-@app.command()
-def search(
-    query: str = typer.Argument(..., help="Search query"),
+@search_app.callback(invoke_without_command=True)
+def search_callback(
+    ctx: typer.Context,
+    query: Optional[str] = typer.Argument(None, help="Search query"),
     directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
     index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
     search_type: str = typer.Option("hybrid", "--type", help="Search type: hybrid, semantic, indexed"),
@@ -44,21 +44,28 @@ def search(
     json_output: bool = typer.Option(False, "--json", help="Output JSON"),
     yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
 ):
-    """Smart search - automatically chooses between indexed and text search"""
-    perform_search(
-        query=query,
-        repository=directory,
-        index_dir=index_dir,
-        search_type=search_type,
-        node_types=node_types,
-        languages=languages,
-        file_patterns=file_patterns,
-        limit=limit,
-        min_score=min_score,
-        explain=explain,
-        json_output=json_output,
-        yaml_output=yaml_output
-    )
+    """Optimized code search engine"""
+    
+    # If no subcommand provided, perform search
+    if ctx.invoked_subcommand is None:
+        if query is None:
+            console.print(search_app.get_help())
+            raise typer.Exit(1)
+        
+        perform_search(
+            query=query,
+            repository=directory,
+            index_dir=index_dir,
+            search_type=search_type,
+            node_types=node_types,
+            languages=languages,
+            file_patterns=file_patterns,
+            limit=limit,
+            min_score=min_score,
+            explain=explain,
+            json_output=json_output,
+            yaml_output=yaml_output
+        )
 
 
 def perform_search(
