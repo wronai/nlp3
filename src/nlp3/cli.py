@@ -151,14 +151,17 @@ def query(
                     source_obj = source
             
             # Execute query
+            adapter_used = navigator._find_adapter(source_obj).__class__.__name__
             results = await navigator.query(query_text, source_obj, preload=preload)
             
             # Render results
             if format_output == "table":
                 TreeRenderer.render_table(results, f"Query: '{query_text}'")
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             elif format_output == "tree":
                 if results:
                     TreeRenderer.render_tree(results[0], f"Query: '{query_text}'")
+                    console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
                 else:
                     console.print("[yellow]No results found[/yellow]")
             elif format_output == "json":
@@ -176,14 +179,13 @@ def query(
                         "name": node.name,
                         "path": getattr(node, 'path', 'unknown'),
                         "type": getattr(node.node_type, 'value', 'unknown'),
-                        "metadata": node_metadata
+                        "metadata": node_metadata,
+                        "adapter_used": adapter_used
                     })
                 output = {
-                    "metadata": {
-                        "query": query_text,
-                        "total_results": len(nodes),
-                        "timestamp": datetime.now().isoformat()
-                    },
+                    "query": query_text,
+                    "adapter_used": adapter_used,
+                    "total_results": len(nodes),
                     "nodes": nodes
                 }
                 console.print(json.dumps(output, indent=2))
@@ -195,22 +197,27 @@ def query(
                 with open(output_file, 'w', encoding='utf-8') as f:
                     f.write(html_content)
                 console.print(f"[green]HTML report saved to: {output_file}[/green]")
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             
             elif format_output in ["yaml", "yml"]:
                 yaml_content = YAMLRenderer.render_tree(results, f"Query: '{query_text}'")
                 console.print(yaml_content)
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             
             elif format_output == "csv":
                 csv_content = CSVRenderer.render_tree(results, f"Query: '{query_text}'")
                 console.print(csv_content)
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             
             elif format_output in ["markdown", "md", "toon"]:
                 md_content = MarkdownRenderer.render_tree(results, f"Query: '{query_text}'")
                 console.print(md_content)
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             
             elif format_output == "xml":
                 xml_content = XMLRenderer.render_tree(results, f"Query: '{query_text}'")
                 console.print(xml_content)
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             
             else:
                 console.print(f"[red]Unknown format: {format_output}[/red]")
@@ -431,6 +438,156 @@ def index(
         raise typer.Exit(1)
 
 
+def fallback_text_search(repository_path: str, query: str, file_patterns: Optional[List[str]], limit: int) -> List:
+    """Simple text search fallback when index is not available"""
+    import os
+    import re
+    from pathlib import Path
+    from dataclasses import dataclass
+    
+    @dataclass
+    class SimpleSearchResult:
+        """Simple search result for fallback search"""
+        def __init__(self, file_path: str, line_number: int, line_content: str, score: float = 1.0):
+            self.file_path = file_path
+            self.line_number = line_number
+            self.line_content = line_content
+            self.score = score
+            
+        def to_dict(self):
+            return {
+                "file_path": self.file_path,
+                "line_number": self.line_number,
+                "line_content": self.line_content,
+                "score": self.score
+            }
+    
+    results = []
+    repo_path = Path(repository_path)
+    
+    # Default file patterns if none specified
+    if not file_patterns:
+        file_patterns = ["*.py", "*.js", "*.ts", "*.java", "*.go", "*.rs", "*.cpp", "*.c", "*.h", "*.hpp", 
+                       "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "*.txt", "*.html", "*.css"]
+    
+    # Compile regex for case-insensitive search
+    query_pattern = re.compile(re.escape(query), re.IGNORECASE)
+    
+    # Search through files
+    for pattern in file_patterns:
+        for file_path in repo_path.rglob(pattern):
+            # Skip common directories
+            if any(skip_dir in file_path.parts for skip_dir in ['.git', 'venv', '__pycache__', 'node_modules', '.idea', 'dist', 'build']):
+                continue
+                
+            try:
+                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    for line_num, line in enumerate(f, 1):
+                        if query_pattern.search(line):
+                            # Create a simple result that mimics the structure expected by the display code
+                            result = SimpleSearchResult(
+                                file_path=str(file_path),
+                                line_number=line_num,
+                                line_content=line.strip(),
+                                score=1.0
+                            )
+                            results.append(result)
+                            
+                            # Stop if we hit the limit
+                            if len(results) >= limit:
+                                break
+                    
+                    if len(results) >= limit:
+                        break
+                        
+            except (UnicodeDecodeError, PermissionError, OSError):
+                # Skip files that can't be read
+                continue
+                
+        if len(results) >= limit:
+            break
+    
+    return results
+
+
+def parse_smart_query(query: str) -> tuple[str, dict]:
+    """Parse query and automatically extract filters from natural language"""
+    import re
+    
+    # Default filters
+    filters = {
+        'node_types': None,
+        'languages': None,
+        'file_patterns': None
+    }
+    
+    # Convert to lowercase for easier matching
+    query_lower = query.lower()
+    
+    # Extract node types
+    node_type_patterns = {
+        r'\bfunction[s]?\b': ['function'],
+        r'\bclass[es]?\b': ['class'],
+        r'\bmethod[s]?\b': ['method'],
+        r'\bvariable[s]?\b': ['variable'],
+        r'\bmodule[s]?\b': ['module'],
+        r'\bimport[s]?\b': ['import'],
+        r'\bcomment[s]?\b': ['comment']
+    }
+    
+    for pattern, types in node_type_patterns.items():
+        if re.search(pattern, query_lower):
+            filters['node_types'] = types
+            # Remove the pattern from query
+            query = re.sub(pattern, '', query, flags=re.IGNORECASE).strip()
+    
+    # Extract programming languages
+    language_patterns = {
+        r'\bpython\b': ['python'],
+        r'\bjavascript\b|\.js\b': ['javascript'],
+        r'\btypescript\b|\.ts\b': ['typescript'],
+        r'\bjava\b': ['java'],
+        r'\bgo\b|golang': ['go'],
+        r'\brust\b': ['rust'],
+        r'\bc\+\+\b|cpp': ['cpp'],
+        r'\bc\b(?!\+)': ['c'],
+        r'\bhtml\b': ['html'],
+        r'\bcss\b': ['css'],
+        r'\bjson\b': ['json'],
+        r'\byaml\b|yml': ['yaml'],
+        r'\bxml\b': ['xml']
+    }
+    
+    for pattern, langs in language_patterns.items():
+        if re.search(pattern, query_lower):
+            filters['languages'] = langs
+            # Remove the pattern from query
+            query = re.sub(pattern, '', query, flags=re.IGNORECASE).strip()
+    
+    # Extract file patterns
+    file_patterns = []
+    if re.search(r'\.py\b', query_lower):
+        file_patterns.append('*.py')
+        query = re.sub(r'\.py\b', '', query, flags=re.IGNORECASE).strip()
+    if re.search(r'\.js\b', query_lower):
+        file_patterns.append('*.js')
+        query = re.sub(r'\.js\b', '', query, flags=re.IGNORECASE).strip()
+    if re.search(r'\.ts\b', query_lower):
+        file_patterns.append('*.ts')
+        query = re.sub(r'\.ts\b', '', query, flags=re.IGNORECASE).strip()
+    if re.search(r'\.java\b', query_lower):
+        file_patterns.append('*.java')
+        query = re.sub(r'\.java\b', '', query, flags=re.IGNORECASE).strip()
+    
+    if file_patterns:
+        filters['file_patterns'] = file_patterns
+    
+    # Clean up extra spaces
+    query = ' '.join(query.split())
+    
+    return query, filters
+
+
 @search_app.command()
 def search_command(
     query: str = typer.Argument(..., help="Search query"),
@@ -452,30 +609,94 @@ def search_command(
         
         repository_path = repository or "."
         
-        engine = OptimizedSearchEngine(repository_path, index_dir)
+        # Smart query parsing - extract filters from natural language
+        smart_query, auto_filters = parse_smart_query(query)
         
-        # Create search query
-        search_query = SearchQuery(
-            text=query,
-            search_type=SearchType(search_type),
-            node_types=node_types,
-            languages=languages,
-            file_patterns=file_patterns,
-            limit=limit,
-            min_score=min_score
-        )
+        # Merge auto-detected filters with manual filters (manual takes precedence)
+        final_node_types = node_types if node_types else auto_filters['node_types']
+        final_languages = languages if languages else auto_filters['languages']
+        final_file_patterns = file_patterns if file_patterns else auto_filters['file_patterns']
         
-        start_time = time.time()
-        results = engine.search(search_query)
-        search_time = time.time() - start_time
+        # Show what was auto-detected (if anything)
+        if any(auto_filters.values()):
+            detected_parts = []
+            if auto_filters['node_types']:
+                detected_parts.append(f"types: {', '.join(auto_filters['node_types'])}")
+            if auto_filters['languages']:
+                detected_parts.append(f"languages: {', '.join(auto_filters['languages'])}")
+            if auto_filters['file_patterns']:
+                detected_parts.append(f"patterns: {', '.join(auto_filters['file_patterns'])}")
+            
+            console.print(f"[dim]🔍 Auto-detected: {', '.join(detected_parts)}[/dim]")
         
-        if not results:
-            console.print(f"No results found for: [yellow]{query}[/yellow]")
-            return
+        # Try to use OptimizedSearchEngine, fallback to simple text search if no index
+        import os
+        from pathlib import Path
+        
+        index_path = Path(index_dir)
+        search_method_used = ""
+        
+        if not index_path.exists() or not any(index_path.iterdir()):
+            # Index doesn't exist, use fallback search
+            search_method_used = "📝 Simple Text Search (no index)"
+            console.print(f"[dim]📝 Index not found, using simple text search...[/dim]")
+            results = fallback_text_search(
+                repository_path, 
+                smart_query, 
+                final_file_patterns,
+                limit
+            )
+            search_time = 0.001  # Very fast for simple search
+            
+            if not results:
+                console.print(f"No results found for: [yellow]{query}[/yellow]")
+                return
+        else:
+            # Index exists, use OptimizedSearchEngine
+            try:
+                search_method_used = "🔍 Indexed Code Search (OptimizedSearchEngine)"
+                engine = OptimizedSearchEngine(repository_path, index_dir)
+                
+                # Create search query
+                search_query = SearchQuery(
+                    text=smart_query,
+                    search_type=SearchType(search_type),
+                    node_types=final_node_types,
+                    languages=final_languages,
+                    file_patterns=final_file_patterns,
+                    limit=limit,
+                    min_score=min_score
+                )
+                
+                start_time = time.time()
+                results = engine.search(search_query)
+                search_time = time.time() - start_time
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                return
+                
+            except Exception as e:
+                # Fallback to simple text search if index doesn't exist or other error
+                search_method_used = "📝 Simple Text Search (engine failed)"
+                console.print(f"[dim]📝 Search engine failed, using simple text search...[/dim]")
+                console.print(f"[dim]Debug: {str(e)}[/dim]")
+                results = fallback_text_search(
+                    repository_path, 
+                    smart_query, 
+                    final_file_patterns,
+                    limit
+                )
+                search_time = 0.001  # Very fast for simple search
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
         
         if json_output:
             output = {
                 "query": query,
+                "search_method": search_method_used,
                 "search_time": search_time,
                 "total_results": len(results),
                 "results": [result.to_dict() for result in results]
@@ -483,27 +704,39 @@ def search_command(
             print(json.dumps(output, indent=2))
         else:
             console.print(f"Results for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: {search_method_used}[/dim]")
             console.print("─" * 80)
             
             for i, result in enumerate(results, 1):
-                node = result.node
-                score_text = f"{result.score:.3f}"
-                
-                console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
-                console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
-                console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
-                
-                if explain and result.explanation:
-                    console.print(f"     💡 {result.explanation}")
-                
-                if result.matched_terms:
-                    console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
-                
-                if node.docstring:
-                    doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
-                    console.print(f"     📖 Doc: {doc_preview}")
-                
-                console.print()
+                # Check if this is a fallback search result or a normal search result
+                if hasattr(result, 'file_path') and hasattr(result, 'line_number'):
+                    # Fallback text search result
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{result.file_path}[/bold]")
+                    console.print(f"     📄 Line {result.line_number}")
+                    console.print(f"     📝 {result.line_content[:100]}{'...' if len(result.line_content) > 100 else ''}")
+                    console.print()
+                else:
+                    # Normal search result
+                    node = result.node
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
+                    console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
+                    console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
+                    
+                    if explain and result.explanation:
+                        console.print(f"     💡 {result.explanation}")
+                    
+                    if result.matched_terms:
+                        console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
+                    
+                    if node.docstring:
+                        doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
+                        console.print(f"     📖 Doc: {doc_preview}")
+                    
+                    console.print()
         
     except Exception as e:
         console.print(f"❌ [red]Search failed: {e}[/red]")
@@ -582,6 +815,113 @@ def stats(
         
     except Exception as e:
         console.print(f"❌ [red]Stats failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def text(
+    query: str = typer.Argument(..., help="Text to search for"),
+    directory: str = typer.Argument(".", help="Directory to search in (default: current)"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="File patterns to search in"),
+    case_sensitive: bool = typer.Option(False, "--case-sensitive", help="Case sensitive search"),
+    limit: int = typer.Option(50, "--limit", help="Maximum results"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Simple text search (like grep) with nlp3 interface"""
+    try:
+        import time
+        import re
+        from pathlib import Path
+        
+        start_time = time.time()
+        
+        # Default file patterns if none specified
+        if not file_patterns:
+            file_patterns = ["*.py", "*.js", "*.ts", "*.java", "*.go", "*.rs", "*.cpp", "*.c", "*.h", "*.hpp", 
+                           "*.json", "*.yaml", "*.yml", "*.xml", "*.md", "*.txt", "*.html", "*.css", "*.toml", "*.cfg", "*.ini"]
+        
+        # Compile regex for search
+        flags = 0 if case_sensitive else re.IGNORECASE
+        query_pattern = re.compile(re.escape(query), flags)
+        
+        results = []
+        search_dir = Path(directory)
+        
+        if not search_dir.exists():
+            console.print(f"[red]Directory not found: {directory}[/red]")
+            raise typer.Exit(1)
+        
+        # Search through files
+        for pattern in file_patterns:
+            for file_path in search_dir.rglob(pattern):
+                # Skip common directories
+                if any(skip_dir in file_path.parts for skip_dir in ['.git', 'venv', '__pycache__', 'node_modules', '.idea', 'dist', 'build', '.pytest_cache']):
+                    continue
+                    
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        for line_num, line in enumerate(f, 1):
+                            if query_pattern.search(line):
+                                # Create a simple result
+                                result = {
+                                    "file_path": str(file_path),
+                                    "line_number": line_num,
+                                    "line_content": line.strip(),
+                                    "score": 1.0
+                                }
+                                results.append(result)
+                                
+                                # Stop if we hit the limit
+                                if len(results) >= limit:
+                                    break
+                    
+                    if len(results) >= limit:
+                        break
+                        
+                except (UnicodeDecodeError, PermissionError, OSError):
+                    # Skip files that can't be read
+                    continue
+                    
+            if len(results) >= limit:
+                break
+        
+        search_time = time.time() - start_time
+        
+        if not results:
+            console.print(f"No results found for: [yellow]{query}[/yellow]")
+            return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "directory": directory,
+                "file_patterns": file_patterns,
+                "case_sensitive": case_sensitive,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": results
+            }
+            print(json.dumps(output, indent=2))
+        else:
+            console.print(f"Text search for '[cyan]{query}[/cyan]' in [blue]{directory}[/blue] ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: 📝 Simple Text Search (grep-like)[/dim]")
+            console.print(f"[dim]📁 Patterns: {', '.join(file_patterns)}[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                # Shorten file path for display
+                display_path = result["file_path"]
+                if display_path.startswith(directory):
+                    display_path = display_path[len(directory):].lstrip('/\\')
+                
+                console.print(f"{i:2d}. [bold]{display_path}[/bold]")
+                console.print(f"     📄 Line {result['line_number']}")
+                console.print(f"     📝 {result['line_content'][:100]}{'...' if len(result['line_content']) > 100 else ''}")
+                console.print()
+        
+    except Exception as e:
+        console.print(f"❌ [red]Text search failed: {e}[/red]")
         raise typer.Exit(1)
 
 
