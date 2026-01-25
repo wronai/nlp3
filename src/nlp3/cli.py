@@ -53,6 +53,12 @@ def search_callback(
             # Join all remaining args as query (skip first two: query and directory)
             query = " ".join(ctx.args[2:])
         
+        # Special case: if query is "search", it means we're being called as default command
+        if query == "search":
+            # The actual query is in directory parameter
+            query = directory
+            directory = "."
+        
         if query is None:
             console.print(search_app.get_help())
             raise typer.Exit(1)
