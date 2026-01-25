@@ -17,10 +17,15 @@ from .output.yaml import YAMLRenderer
 from .output.csv import CSVRenderer
 from .output.markdown import MarkdownRenderer
 from .output.xml import XMLRenderer
+from .search import OptimizedSearchEngine, SearchQuery, SearchType
 
 
 app = typer.Typer(help="NLP3 - Universal Context Navigator")
 console = Console()
+
+# Create search subcommand
+search_app = typer.Typer(help="Optimized code search engine")
+app.add_typer(search_app, name="search")
 
 
 class TreeRenderer:
@@ -392,6 +397,205 @@ def parse(
         
     except Exception as e:
         console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(1)
+
+
+# Search commands
+@search_app.command()
+def index(
+    repository: str = typer.Argument(..., help="Path to repository to index"),
+    force: bool = typer.Option(False, "--force", help="Force complete reindexing"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+):
+    """Index repository for fast search"""
+    try:
+        console.print(f"🔍 Indexing repository: {repository}")
+        
+        engine = OptimizedSearchEngine(repository, index_dir)
+        stats = engine.index_repository(force_reindex=force)
+        
+        console.print("✅ [bold green]Indexing completed![/bold green]")
+        console.print(f"   📁 Files: {stats['total_files']}")
+        console.print(f"   🌳 Nodes: {stats['total_nodes']}")
+        console.print(f"   ⏱️  Time: {stats['total_time']:.2f}s")
+        console.print(f"   🌐 Languages: {', '.join(stats['languages'].keys())}")
+        
+    except Exception as e:
+        console.print(f"❌ [red]Indexing failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def search_command(
+    query: str = typer.Argument(..., help="Search query"),
+    repository: Optional[str] = typer.Argument(None, help="Path to repository (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    node_types: Optional[list[str]] = typer.Option(None, "--node-types", help="Filter by node types"),
+    languages: Optional[list[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[list[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search in indexed repository"""
+    try:
+        import time
+        import json
+        
+        repository_path = repository or "."
+        
+        engine = OptimizedSearchEngine(repository_path, index_dir)
+        
+        # Create search query
+        search_query = SearchQuery(
+            text=query,
+            search_type=SearchType(search_type),
+            node_types=node_types,
+            languages=languages,
+            file_patterns=file_patterns,
+            limit=limit,
+            min_score=min_score
+        )
+        
+        start_time = time.time()
+        results = engine.search(search_query)
+        search_time = time.time() - start_time
+        
+        if not results:
+            console.print(f"No results found for: [yellow]{query}[/yellow]")
+            return
+        
+        if json_output:
+            output = {
+                "query": query,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": [result.to_dict() for result in results]
+            }
+            console.print(json.dumps(output, indent=2))
+        else:
+            console.print(f"Results for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                node = result.node
+                score_text = f"{result.score:.3f}"
+                
+                console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
+                console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
+                console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
+                
+                if explain and result.explanation:
+                    console.print(f"     💡 {result.explanation}")
+                
+                if result.matched_terms:
+                    console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
+                
+                if node.docstring:
+                    doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
+                    console.print(f"     📖 Doc: {doc_preview}")
+                
+                console.print()
+        
+    except Exception as e:
+        console.print(f"❌ [red]Search failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def update(
+    repository: str = typer.Argument(..., help="Path to repository"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+):
+    """Update index for changed files"""
+    try:
+        console.print(f"🔄 Updating index: {repository}")
+        
+        engine = OptimizedSearchEngine(repository, index_dir)
+        stats = engine.update_index()
+        
+        if stats['updated_files'] == 0:
+            console.print("✅ [green]No files changed, index up to date[/green]")
+        else:
+            console.print("✅ [bold green]Index updated![/bold green]")
+            console.print(f"   📁 Files: {stats['updated_files']}")
+            console.print(f"   🌳 Nodes: {stats['updated_nodes']}")
+            console.print(f"   ⏱️  Time: {stats['time']:.2f}s")
+        
+    except Exception as e:
+        console.print(f"❌ [red]Update failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def stats(
+    repository: str = typer.Argument(..., help="Path to repository"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Show repository statistics"""
+    try:
+        import json
+        
+        engine = OptimizedSearchEngine(repository, index_dir)
+        stats = engine.get_statistics()
+        
+        if json_output:
+            console.print(json.dumps(stats, indent=2))
+        else:
+            console.print(f"[bold]Repository Statistics:[/bold] {repository}")
+            console.print("=" * 50)
+            
+            # Repository stats
+            repo_stats = stats['repository']
+            console.print(f"📁 Files: {repo_stats['total_files']}")
+            console.print(f"🌳 Nodes: {repo_stats['total_nodes']}")
+            console.print(f"🌐 Languages: {', '.join(repo_stats['language_distribution'].keys())}")
+            
+            # Node types
+            if repo_stats['node_types']:
+                console.print(f"\n[bold]Node Types:[/bold]")
+                for node_type, count in sorted(repo_stats['node_types'].items()):
+                    console.print(f"  {node_type}: {count}")
+            
+            # Index stats
+            index_stats = stats['indexing']
+            console.print(f"\n[bold]Index Sizes:[/bold]")
+            console.print(f"  🔍 Text Index: {index_stats['text_index_size']['total_nodes']} nodes")
+            console.print(f"  🧠 Vector Index: {index_stats['vector_index_size']['total_nodes']} nodes")
+            console.print(f"  💾 AST Cache: {index_stats['ast_cache_size']['active_entries']} entries")
+            console.print(f"  ⚡ Query Cache: {index_stats['query_cache_size']['active_entries']} entries")
+            
+            # Performance stats
+            perf_stats = stats['performance']
+            if perf_stats['cache_hit_rate'] > 0:
+                console.print(f"\n[bold]Performance:[/bold]")
+                console.print(f"  🎯 Cache Hit Rate: {perf_stats['cache_hit_rate']:.2%}")
+        
+    except Exception as e:
+        console.print(f"❌ [red]Stats failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def cleanup(
+    repository: str = typer.Argument(..., help="Path to repository"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+):
+    """Cleanup expired cache entries"""
+    try:
+        console.print(f"🧹 Cleaning up cache: {repository}")
+        
+        from .search.cache import CacheManager
+        cache_manager = CacheManager(Path(index_dir))
+        cache_manager.cleanup_all()
+        
+        console.print("✅ [bold green]Cache cleanup completed[/bold green]")
+        
+    except Exception as e:
+        console.print(f"❌ [red]Cleanup failed: {e}[/red]")
         raise typer.Exit(1)
 
 
