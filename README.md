@@ -33,9 +33,10 @@ nlp3 function-input "username" ./src
 nlp3 function-output "bool" ./src
 
 # Szybkie komendy grep-like (NOWE!)
-nlp3 filename "validate" .                      # Wyszukaj w nazwach plików
-nlp3 path "main" .                              # Znajdź ścieżki plików
-nlp3 content "TODO" . --limit 20               # Wyszukaj w treści plików
+nlp3 filename "validate" .                      # Wyszukaj w nazwach plików (YAML)
+nlp3 path "main" .                              # Znajdź ścieżki plików (YAML)
+nlp3 content "TODO" . --limit 20               # Wyszukaj w treści plików (YAML)
+nlp3 content "token" . --explain               # Z wyjaśnieniami (YAML)
 
 # Inteligentne wyszukiwanie (automatycznie wybiera metodę)
 nlp3 search "validate input" ./src
@@ -90,6 +91,7 @@ nlp3 function-output "None" ./src                 # Zwracanie None
 # Opcje dla wszystkich komend
 --limit 20          # Limit wyników
 --json              # Wyjście JSON
+--yaml              # Wyjście YAML (domyślny dla grep-like)
 --explain           # Wyjaśnienia
 --languages python  # Filtrowanie po językach
 ```
@@ -110,10 +112,11 @@ nlp3 path "config" ./src --limit 5            # Ścieżki w folderze src
 nlp3 path "test" . --file-patterns "*.js"     # Tylko pliki JavaScript
 
 # Wyszukiwanie treści plików (jak grep -r)
-nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści
-nlp3 content "TODO" . --limit 20               # Znajdź TODO w całym projekcie
-nlp3 content "import os" . --case-sensitive   # Wrażliwe na wielkość liter
-nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python
+nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści (YAML)
+nlp3 content "TODO" . --limit 20               # Znajdź TODO w całym projekcie (YAML)
+nlp3 content "import os" . --case-sensitive   # Wrażliwe na wielkość liter (YAML)
+nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python (YAML)
+nlp3 content "token" . --explain               # Z wyjaśnieniami (YAML)
 
 # Opcje dla komend grep-like
 --limit 50              # Limit wyników (domyślnie 50)
@@ -141,12 +144,13 @@ nlp3 search "python functions" . --node-types function
 ```
 
 ### Text Search (grep-like)
-Proste wyszukiwanie tekstowe we wszystkich plikach:
+Proste wyszukiwanie tekstowe we wszystkich plikach (domyślnie YAML):
 
 ```bash
-nlp3 search text "query" [directory]       # Wyszukiwanie tekstowe
+nlp3 search text "query" [directory]       # Wyszukiwanie tekstowe (YAML)
 nlp3 search text "wronai" ./src --file-patterns "*.py"
 nlp3 search text "import" . --case-sensitive --limit 50
+nlp3 search text "function" . --explain      # Z wyjaśnieniami (YAML)
 ```
 
 ### Indexed Search (Advanced)
@@ -227,7 +231,7 @@ nlp3 explore ./data/api_response.json --depth 3
 nlp3 query "znajdź usług" 'services:\n  web:\n    image: nginx'
 
 # Plik YAML
-nlp3 query "znajdź portów" ./docker-compose.yml
+nlp3 query "znajdź porty" ./docker-compose.yml
 nlp3 explore ./config/app.yml --depth 2
 ```
 
@@ -329,10 +333,11 @@ nlp3 path "config" ./src --limit 5            # Ścieżki w folderze src
 nlp3 path "test" . --file-patterns "*.js"     # Tylko pliki JavaScript
 
 # Wyszukiwanie treści plików (jak grep -r)
-nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści
-nlp3 content "TODO" . --limit 20               # Znajdź TODO w całym projekcie
-nlp3 content "import os" . --case-sensitive   # Wrażliwe na wielkość liter
-nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python
+nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści (YAML)
+nlp3 content "TODO" . --limit 20               # Znajdź TODO w całym projekcie (YAML)
+nlp3 content "import os" . --case-sensitive   # Wrażliwe na wielkość liter (YAML)
+nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python (YAML)
+nlp3 content "token" . --explain               # Z wyjaśnieniami (YAML)
 
 # Opcje dla komend grep-like
 --limit 50              # Limit wyników (domyślnie 50)

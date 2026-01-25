@@ -22,7 +22,8 @@ pip install -e ".[test]"
 
 ```bash
 # Wyszukiwanie funkcji
-nlp3 function "validate" ./src
+nlp3 function "validate" ./src                     # Tekst (domyślnie)
+nlp3 function "validate" ./src --yaml              # YAML
 nlp3 function-name "main" ./src
 nlp3 function-content "return True" ./src
 nlp3 function-input "username" ./src
@@ -37,19 +38,20 @@ nlp3 function-output "List[str]" ./src   # Zwracanie list
 ### ⚡ Szybkie komendy grep-like (NOWE!)
 
 ```bash
-# Wyszukiwanie w nazwach plików (jak grep -r)
-nlp3 filename "validate" .                      # Wyszukaj "validate" w nazwach plików
-nlp3 filename "main" ./src --limit 10           # Tylko 10 wyników
-nlp3 filename "config" . --case-sensitive     # Wrażliwość na wielkość liter
+# Wyszukiwanie w nazwach plików (jak grep -r) - YAML domyślnie
+nlp3 filename "validate" .                      # Wyszukaj "validate" w nazwach plików (YAML)
+nlp3 filename "main" ./src --limit 10           # Tylko 10 wyników (YAML)
+nlp3 filename "config" . --case-sensitive     # Wrażliwość na wielkość liter (YAML)
 
-# Wyszukiwanie ścieżek plików (jak find)
-nlp3 path "main" .                              # Znajdź pliki z "main" w nazwie
-nlp3 path "config" ./src --limit 5            # Ścieżki w folderze src
+# Wyszukiwanie ścieżek plików (jak find) - YAML domyślnie
+nlp3 path "main" .                              # Znajdź pliki z "main" w nazwie (YAML)
+nlp3 path "config" ./src --limit 5            # Ścieżki w folderze src (YAML)
 
-# Wyszukiwanie treści plików (jak grep -r)
-nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści
-nlp3 content "TODO" . --limit 20               # Znajdź TODO w całym projekcie
-nlp3 content "import os" . --case-sensitive   # Wrażliwe na wielkość liter
+# Wyszukiwanie treści plików (jak grep -r) - YAML domyślnie
+nlp3 content "validate" ./src                   # Wyszukaj "validate" w treści (YAML)
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia               # Znajdź TODO w całym projekcie (YAML)
+nlp3 content "import os" . --explain           # YAML + wyjaśnienia --case-sensitive   # Wrażliwe na wielkość liter (YAML)
+nlp3 content "token" . --explain               # Z wyjaśnieniami (YAML)
 
 # Opcje dla komend grep-like
 --limit 50              # Limit wyników (domyślnie 50)
@@ -75,9 +77,10 @@ nlp3 search "validate input" ./src
 nlp3 search "python functions" .
 nlp3 search "authentication" ./docs
 
-# Wyszukiwanie tekstowe (jak grep)
+# Wyszukiwanie tekstowe (jak grep) - YAML domyślnie
 nlp3 search text "function" ./src --file-patterns "*.py"
 nlp3 search text "import os" . --case-sensitive
+nlp3 search text "TODO" . --explain              # Z wyjaśnieniami (YAML)
 ```
 
 ### 📊 Nawigacja po danych
@@ -90,6 +93,33 @@ nlp3 query "find .py files" ./src --format table
 # Eksploracja struktur
 nlp3 explore ./src --depth 2
 nlp3 explore https://httpbin.org/json --depth 2
+```
+
+### 📋 Formaty wyjściowe
+
+#### Komendy grep-like (filename, path, content, search text)
+```bash
+# Domyślnie YAML
+nlp3 content "TODO" .                          # YAML (domyślnie)
+nlp3 filename "main" . --limit 5              # YAML (domyślnie)
+
+# JSON
+nlp3 content "TODO" . --json                  # JSON
+
+# Z wyjaśnieniami
+nlp3 content "TODO" . --explain               # YAML + wyjaśnienia
+```
+
+#### Komendy function search
+```bash
+# Domyślnie tekst
+nlp3 function "validate" ./src                 # Tekst (domyślnie)
+
+# YAML
+nlp3 function "validate" ./src --yaml          # YAML
+
+# JSON
+nlp3 function "validate" ./src --json          # JSON
 ```
 
 ### 🎯 Przykłady użycia
@@ -246,29 +276,31 @@ nlp3 search "API endpoints" --node-types class
 
 #### Security audit
 ```bash
-# Znajdź potencjalne problemy bezpieczeństwa
-nlp3 search "password" --explain
-nlp3 search "secret" --explain
-nlp3 search "token" --explain
+# Znajdź potencjalne problemy bezpieczeństwa (YAML + wyjaśnienia)
+nlp3 content "password" . --explain          # YAML + wyjaśnienia
+nlp3 content "secret" . --case-sensitive --explain
+nlp3 content "token" . --explain
+nlp3 filename "config" . --file-patterns "*.yml" --explain
 ```
 
 #### Refaktoryzacja
 ```bash
 # Znajdź funkcje do refaktoryzacji
-nlp3 function-name "get_" --limit 20
-nlp3 function-content "TODO" --limit 10
-nlp3 function-input "any" --limit 15
+nlp3 function-name "get_" --limit 20           # Tekst (domyślnie)           # Tekst (domyślnie)
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia --explain    # YAML + wyjaśnienia
+nlp3 content "FIXME" . --limit 15 --explain   # YAML + wyjaśnienia --explain   # YAML + wyjaśnienia
+nlp3 filename "test" . --file-patterns "*.py" --explain  # YAML + wyjaśnienia --explain  # YAML + wyjaśnienia
 ```
 
 ### 🎯 Use Cases
 
 #### Security audit
 ```bash
-# Znajdź potencjalne problemy bezpieczeństwa
-nlp3 content "password" . --limit 20
-nlp3 content "secret" . --case-sensitive
+# Znajdź potencjalne problemy bezpieczeństwa (YAML + wyjaśnienia)
+nlp3 content "password" . --limit 20 --explain
+nlp3 content "secret" . --case-sensitive --explain
 nlp3 content "token" . --explain
-nlp3 filename "config" . --file-patterns "*.yml"
+nlp3 filename "config" . --file-patterns "*.yml" --explain
 
 # Wynik w YAML (domyślny)
 nlp3 content "password" . --yaml
@@ -277,10 +309,10 @@ nlp3 content "password" . --yaml
 #### Refactoring
 ```bash
 # Znajdź funkcje do refaktoryzacji
-nlp3 function-name "get_" --limit 20
-nlp3 content "TODO" . --limit 20
+nlp3 function-name "get_" --limit 20           # Tekst (domyślnie)
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia
 nlp3 content "FIXME" --limit 15
-nlp3 filename "test" . --file-patterns "*.py"
+nlp3 filename "test" . --file-patterns "*.py" --explain  # YAML + wyjaśnienia
 
 # Wynik w YAML
 nlp3 content "TODO" . --limit 10 --yaml
@@ -289,9 +321,9 @@ nlp3 content "TODO" . --limit 10 --yaml
 #### Analiza zależności
 ```bash
 # Znajdź importy zewnętrzne
-nlp3 content "import requests" .
-nlp3 content "from flask" .
-nlp3 content "import os" .
+nlp3 content "import requests" . --explain     # YAML + wyjaśnienia
+nlp3 content "from flask" . --explain       # YAML + wyjaśnienia
+nlp3 content "import os" . --explain           # YAML + wyjaśnienia
 ```
 
 #### Szybkie wyszukiwanie plików
@@ -302,9 +334,9 @@ nlp3 filename "config" . --file-patterns "*.json"
 nlp3 path "main" . --limit 10
 
 # Wyszukaj w treści plików
-nlp3 content "TODO" . --limit 20
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia
 nlp3 content "FIXME" . --limit 10
-nlp3 content "import os" . --case-sensitive
+nlp3 content "import os" . --explain           # YAML + wyjaśnienia --case-sensitive
 ```
 
 ---
@@ -354,16 +386,16 @@ nlp3 explore ./src --depth 2
 ### Dla deweloperów
 ```bash
 # Szybkie znalezienie plików
-nlp3 filename "test" . --file-patterns "*.py"
+nlp3 filename "test" . --file-patterns "*.py" --explain  # YAML + wyjaśnienia
 nlp3 path "main" . --limit 10
 
 # Wyszukiwanie w kodzie
 nlp3 function-name "validate" ./src
-nlp3 content "TODO" . --limit 20
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia
 
 # Analiza zależności
-nlp3 content "import requests" .
-nlp3 content "from flask" .
+nlp3 content "import requests" . --explain     # YAML + wyjaśnienia
+nlp3 content "from flask" . --explain       # YAML + wyjaśnienia
 ```
 
 ### Dla audytora bezpieczeństwa
@@ -378,9 +410,9 @@ nlp3 filename "config" . --file-patterns "*.yml"
 ### Dla refaktoryzacji
 ```bash
 # Znajdź TODO i FIXME
-nlp3 content "TODO" . --limit 20
-nlp3 content "FIXME" . --limit 15
-nlp3 function-name "get_" --limit 20
+nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia
+nlp3 content "FIXME" . --limit 15 --explain   # YAML + wyjaśnienia
+nlp3 function-name "get_" --limit 20           # Tekst (domyślnie)
 
 # Analiza funkcji
 nlp3 function-input "any" --limit 10
@@ -415,3 +447,36 @@ nlp3 search index .
 ---
 
 **NLP3Tree** - Code navigation, reimagined. 🌳✨
+
+## 📋 Formaty wyjściowe - Podsumowanie
+
+### 🟢 Komendy grep-like (domyślnie YAML)
+- `nlp3 filename` - YAML domyślnie
+- `nlp3 path` - YAML domyślnie  
+- `nlp3 content` - YAML domyślnie
+- `nlp3 search text` - YAML domyślnie
+
+### 🟡 Komendy function search (domyślnie tekst)
+- `nlp3 function` - Tekst domyślnie
+- `nlp3 function-name` - Tekst domyślnie
+- `nlp3 function-content` - Tekst domyślnie
+- `nlp3 function-input` - Tekst domyślnie
+- `nlp3 function-output` - Tekst domyślnie
+
+### 🔧 Opcje formatów
+- `--yaml` - Wyjście YAML
+- `--json` - Wyjście JSON  
+- `--explain` - Pokaż wyjaśnienia (dodaje pole explanation)
+
+### 🎯 Przykłady użycia
+```bash
+# Security audit z YAML + wyjaśnienia
+nlp3 content "password" . --explain
+
+# Refactoring z YAML + wyjaśnienia  
+nlp3 content "TODO" . --limit 10 --explain
+
+# Function search z YAML
+nlp3 function "validate" ./src --yaml
+```
+

@@ -900,10 +900,30 @@ def filename(
                         for line_num, line in enumerate(f, 1):
                             if query_pattern.search(line):
                                 # Create a simple result
+                                # Clean up line content for better readability
+                                line_content = line.strip()
+                                
+                                # Check if this line looks like a Go function signature split across lines
+                                if (line_content.endswith((')', 'string', 'int', 'bool', 'float', 'error')) and 
+                                    len(line_content) > 10 and 
+                                    not line_content.endswith('{') and
+                                    not line_content.endswith('}')):
+                                    
+                                    # Look ahead to see if next line contains the opening brace
+                                    try:
+                                        next_line = next(f)
+                                        next_line_stripped = next_line.strip()
+                                        if (next_line_stripped.startswith(('error {', '{')) or 
+                                            (next_line_stripped in ('error {', '{'))):
+                                            # Combine the lines
+                                            line_content = line_content + ' ' + next_line_stripped
+                                    except StopIteration:
+                                        pass  # No more lines
+                                
                                 result = {
                                     "file_path": str(file_path),
                                     "line_number": line_num,
-                                    "line_content": line.strip(),
+                                    "line_content": line_content,
                                     "score": 1.0
                                 }
                                 results.append(result)
@@ -1130,10 +1150,30 @@ def content(
                         for line_num, line in enumerate(f, 1):
                             if query_pattern.search(line):
                                 # Create a simple result
+                                # Clean up line content for better readability
+                                line_content = line.strip()
+                                
+                                # Check if this line looks like a Go function signature split across lines
+                                if (line_content.endswith((')', 'string', 'int', 'bool', 'float', 'error')) and 
+                                    len(line_content) > 10 and 
+                                    not line_content.endswith('{') and
+                                    not line_content.endswith('}')):
+                                    
+                                    # Look ahead to see if next line contains the opening brace
+                                    try:
+                                        next_line = next(f)
+                                        next_line_stripped = next_line.strip()
+                                        if (next_line_stripped.startswith(('error {', '{')) or 
+                                            (next_line_stripped in ('error {', '{'))):
+                                            # Combine the lines
+                                            line_content = line_content + ' ' + next_line_stripped
+                                    except StopIteration:
+                                        pass  # No more lines
+                                
                                 result = {
                                     "file_path": str(file_path),
                                     "line_number": line_num,
-                                    "line_content": line.strip(),
+                                    "line_content": line_content,
                                     "score": 1.0
                                 }
                                 results.append(result)
@@ -1967,10 +2007,30 @@ def text(
                         for line_num, line in enumerate(f, 1):
                             if query_pattern.search(line):
                                 # Create a simple result
+                                # Clean up line content for better readability
+                                line_content = line.strip()
+                                
+                                # Check if this line looks like a Go function signature split across lines
+                                if (line_content.endswith((')', 'string', 'int', 'bool', 'float', 'error')) and 
+                                    len(line_content) > 10 and 
+                                    not line_content.endswith('{') and
+                                    not line_content.endswith('}')):
+                                    
+                                    # Look ahead to see if next line contains the opening brace
+                                    try:
+                                        next_line = next(f)
+                                        next_line_stripped = next_line.strip()
+                                        if (next_line_stripped.startswith(('error {', '{')) or 
+                                            (next_line_stripped in ('error {', '{'))):
+                                            # Combine the lines
+                                            line_content = line_content + ' ' + next_line_stripped
+                                    except StopIteration:
+                                        pass  # No more lines
+                                
                                 result = {
                                     "file_path": str(file_path),
                                     "line_number": line_num,
-                                    "line_content": line.strip(),
+                                    "line_content": line_content,
                                     "score": 1.0
                                 }
                                 results.append(result)
