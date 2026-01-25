@@ -77,46 +77,10 @@ class IncrementalParser:
         if language in self._parsers:
             return self._parsers[language]
         
-        try:
-            import tree_sitter
-        except ImportError:
-            self.logger.warning("tree-sitter not available, falling back to basic parsing")
-            self._parsers[language] = None
-            return None
-        
-        # Language-specific parser setup
-        parser_map = {
-            Language.PYTHON: 'tree_sitter_python',
-            Language.JAVASCRIPT: 'tree_sitter_javascript',
-            Language.TYPESCRIPT: 'tree_sitter_typescript',
-            Language.GO: 'tree_sitter_go',
-            Language.JAVA: 'tree_sitter_java',
-            Language.RUST: 'tree_sitter_rust',
-            Language.CPP: 'tree_sitter_cpp',
-            Language.RUBY: 'tree_sitter_ruby',
-            Language.PHP: 'tree_sitter_php',
-            Language.KOTLIN: 'tree_sitter_kotlin',
-        }
-        
-        module_name = parser_map.get(language)
-        if not module_name:
-            self.logger.warning(f"No tree-sitter parser for {language.value}")
-            self._parsers[language] = None
-            return None
-        
-        try:
-            # Import language module
-            lang_module = __import__(module_name, fromlist=['language'])
-            parser = tree_sitter.Parser()
-            parser.set_language(lang_module.language())
-            
-            self._parsers[language] = parser
-            return parser
-            
-        except ImportError:
-            self.logger.warning(f"tree-sitter {language.value} not installed")
-            self._parsers[language] = None
-            return None
+        # For now, disable tree-sitter and use fallback parsing
+        self.logger.debug(f"Tree-sitter disabled for {language.value}, using fallback")
+        self._parsers[language] = None
+        return None
     
     def parse_repository(self, force_reparse: bool = False) -> CodeRepository:
         """

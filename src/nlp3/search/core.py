@@ -4,41 +4,14 @@ Core search engine combining all optimization layers.
 
 from typing import List, Dict, Any, Optional, Set
 from dataclasses import dataclass, field
-from enum import Enum
 import time
 import logging
 from pathlib import Path
 
 from ..code_model import CodeNode, CodeRepository
-from .indexing import InvertedIndex, VectorIndex
+from .indexing import InvertedIndex, VectorIndex, SearchType, SearchResult
 from .parsing import IncrementalParser
 from .cache import ASTCache, QueryCache
-
-
-class SearchType(Enum):
-    """Search types"""
-    SYNTACTIC = "syntactic"  # Fast text search
-    SEMANTIC = "semantic"    # Vector similarity
-    HYBRID = "hybrid"        # Combined approach
-
-
-@dataclass
-class SearchResult:
-    """Search result with metadata"""
-    node: CodeNode
-    score: float
-    search_type: SearchType
-    explanation: str = ""
-    matched_terms: List[str] = field(default_factory=list)
-    
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "node": self.node.to_dict(),
-            "score": self.score,
-            "search_type": self.search_type.value,
-            "explanation": self.explanation,
-            "matched_terms": self.matched_terms
-        }
 
 
 @dataclass

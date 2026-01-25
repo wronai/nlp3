@@ -12,7 +12,7 @@ import hashlib
 from datetime import datetime, timedelta
 
 from ..code_model import CodeNode
-from .core import SearchResult
+from .indexing import SearchResult, SearchType
 
 
 @dataclass

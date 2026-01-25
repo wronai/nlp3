@@ -3,14 +3,40 @@ Indexing layer for fast syntactic and semantic search.
 """
 
 from typing import List, Dict, Any, Optional, Set
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import logging
 import re
 import hashlib
+from enum import Enum
 
 from ..code_model import CodeNode
-from .core import SearchResult, SearchType
+
+
+class SearchType(Enum):
+    """Search types"""
+    SYNTACTIC = "syntactic"  # Fast text search
+    SEMANTIC = "semantic"    # Vector similarity
+    HYBRID = "hybrid"        # Combined approach
+
+
+@dataclass
+class SearchResult:
+    """Search result with metadata"""
+    node: CodeNode
+    score: float
+    search_type: SearchType
+    explanation: str = ""
+    matched_terms: List[str] = field(default_factory=list)
+    
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "node": self.node.to_dict(),
+            "score": self.score,
+            "search_type": self.search_type.value,
+            "explanation": self.explanation,
+            "matched_terms": self.matched_terms
+        }
 
 
 class TextTokenizer:
@@ -330,8 +356,14 @@ class VectorIndex:
         # Generate embedding
         embedding = model.encode(full_text)
         
+        # Ensure embedding is a list
+        if hasattr(embedding, 'tolist'):
+            embedding = embedding.tolist()
+        elif not isinstance(embedding, list):
+            embedding = list(embedding)
+        
         # Store
-        self.node_embeddings[node_id] = embedding.tolist()
+        self.node_embeddings[node_id] = embedding
         self.node_store[node_id] = node
     
     def search(self, query: str, limit: int = 50) -> List[SearchResult]:
