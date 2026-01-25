@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, List, Optional
 import asyncio
 
-from ..core import TreeNode, NodeType, NodeMetadata, TreeNavigator
+from ..core import TreeNode, NodeType, NodeMetadata, TreeNavigator, TreeAdapter
 from ..adapters.code_adapter import CodeAdapter as CodeAnalyzer, CodeElement
 from ..adapters.code_intelligence import CodeIntelligenceEngine
 from ..adapters.semantic_search import SemanticSearchEngine
@@ -110,7 +110,7 @@ class CodeDirectoryNode(TreeNode):
     def _build_children(self):
         """Build child nodes"""
         # Analyze directory
-        all_elements = self._code_engine.analyze_directory(self._dir_path)
+        all_elements = self._code_engine.code_adapter.analyze_directory(self._dir_path)
         
         # Group by file
         file_elements = {}
@@ -159,7 +159,7 @@ class CodeDirectoryNode(TreeNode):
             modified = None
         
         # Count code elements
-        all_elements = self._code_engine.analyze_directory(self._dir_path)
+        all_elements = self._code_engine.code_adapter.analyze_directory(self._dir_path)
         total_elements = sum(len(elements) for elements in all_elements.values())
         
         extra = {
@@ -174,7 +174,7 @@ class CodeDirectoryNode(TreeNode):
         return self._children
 
 
-class CodeAdapter:
+class CodeAdapter(TreeAdapter):
     """Main adapter for integrating code analysis with NLP3Tree"""
     
     def __init__(self):
@@ -182,6 +182,12 @@ class CodeAdapter:
         self.code_engine = CodeIntelligenceEngine()
         self.semantic_engine = SemanticSearchEngine()
         self.use_cases = None
+    
+    def supports(self, source: Any) -> bool:
+        """Check if adapter supports this source type"""
+        # Only support for explicit code analysis, not general file browsing
+        # This allows FilesystemAdapter to handle basic file operations
+        return False  # Disable for now to let FilesystemAdapter handle .py files
     
     async def build_tree(self, source: Any, preload: bool = False) -> TreeNode:
         """Build tree from code source"""

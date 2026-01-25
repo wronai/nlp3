@@ -223,14 +223,24 @@ app:
         # Parse each line (split by │)
         results = []
         for line in data_lines:
-            parts = [part.strip() for part in line.split('│') if part.strip()]
-            if len(parts) >= 5:  # Name, Type, Size, Modified, Path
+            parts = [part.strip() for part in line.split('│')]
+            # Filter out empty parts except for size (index 3) which can be empty
+            filtered_parts = []
+            for i, part in enumerate(parts):
+                if part or i == 3:  # Keep index 3 (size) even if empty
+                    filtered_parts.append(part)
+            
+            if len(filtered_parts) >= 5:  # Name, Type, Size, Modified, Path
+                # Ensure we have exactly 5 parts by padding if necessary
+                while len(filtered_parts) < 5:
+                    filtered_parts.append('')
+                
                 results.append({
-                    "name": parts[0],
-                    "type": parts[1],
-                    "size": parts[2],
-                    "modified": parts[3],
-                    "path": parts[4]
+                    "name": filtered_parts[0],
+                    "type": filtered_parts[1],
+                    "size": filtered_parts[2],
+                    "modified": filtered_parts[3],
+                    "path": filtered_parts[4]
                 })
         return results
 
@@ -243,11 +253,14 @@ app:
             in_json = False
             
             for line in lines:
-                if line.strip().startswith('{') or line.strip().startswith('['):
+                stripped = line.strip()
+                # Start JSON collection when we see an opening brace
+                if stripped.startswith('{') or stripped.startswith('['):
                     in_json = True
                 if in_json:
                     json_lines.append(line)
-                if line.strip().endswith('}') or line.strip().endswith(']'):
+                # End JSON collection when we see a closing brace
+                if (stripped.endswith('}') or stripped.endswith(']')) and stripped.count('{') == stripped.count('}') and stripped.count('[') == stripped.count(']'):
                     in_json = False
             
             if json_lines:
@@ -283,7 +296,17 @@ app:
             if len(lines) < 2:
                 return []
             
-            reader = csv.DictReader(lines)
+            # Filter out lines that don't look like CSV (like warnings)
+            csv_lines = []
+            for line in lines:
+                # Skip lines that don't contain commas and look like warnings/messages
+                if ',' in line and not line.startswith('Warning:') and not line.startswith('Parsed intent:'):
+                    csv_lines.append(line)
+            
+            if len(csv_lines) < 2:
+                return []
+            
+            reader = csv.DictReader(csv_lines)
             return list(reader)
         except Exception:
             return []

@@ -99,8 +99,7 @@ class NLPEngine:
         
         self._intent_patterns = {
             IntentType.FIND: [
-                r"(znajdź|wyszukaj|pokaż|where is|find|search|show)",
-                r".*(znajdź|wyszukaj|pokaż|find|search|show).+",
+                r"(znajdź|wyszukaj|pokaż|where is|find|search|show)(?!\s+funkcja|funkcji|kod|code)",
             ],
             IntentType.LIST: [
                 r"(wylistuj|pokaż wszystkie|list|show all)",
@@ -398,6 +397,31 @@ class NLPEngine:
             if len(groups) >= 3:
                 contains_value = groups[2].strip('\'"')
                 return Predicate(type=pred_type, operator="contains", value=contains_value, confidence=0.7)
+        
+        elif pred_type == PredicateType.FUNCTION:
+            if len(groups) >= 3:
+                function_name = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=function_name, confidence=0.8)
+        
+        elif pred_type == PredicateType.CLASS_NAME:
+            if len(groups) >= 3:
+                class_name = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=class_name, confidence=0.8)
+        
+        elif pred_type == PredicateType.METHOD:
+            if len(groups) >= 3:
+                method_name = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=method_name, confidence=0.8)
+        
+        elif pred_type == PredicateType.IMPORT:
+            if len(groups) >= 3:
+                import_name = groups[2].strip('\'"')
+                return Predicate(type=pred_type, operator="=", value=import_name, confidence=0.8)
+        
+        elif pred_type == PredicateType.LANGUAGE:
+            if len(groups) >= 3:
+                language = groups[2]
+                return Predicate(type=pred_type, operator="=", value=language, confidence=0.8)
         
         elif pred_type == PredicateType.MODIFIED:
             if len(groups) >= 9:

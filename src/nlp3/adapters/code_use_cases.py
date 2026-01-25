@@ -103,6 +103,16 @@ class CodeAnalysisUseCases:
                         table.add_row(str(item[0]), str(item[1]), "")
                 elif isinstance(item, tuple) and len(item) == 3:
                     table.add_row(str(item[0]), str(item[1]), str(item[2]))
+                elif isinstance(item, tuple) and len(item) > 2:
+                    # Handle tuples with CodeElement and other data
+                    first_item = item[0]
+                    if isinstance(first_item, CodeElement):
+                        table.add_row(first_item.name, first_item.type, f"Line {first_item.line_start}")
+                    else:
+                        table.add_row(str(first_item), str(item[1]) if len(item) > 1 else "", str(item[2]) if len(item) > 2 else "")
+                else:
+                    # Handle other types
+                    table.add_row(str(item), "", "")
             
             console.print(table)
             if len(result) > 10:
@@ -127,7 +137,16 @@ class CodeAnalysisUseCases:
             # Keyword search
             results = self.code_engine.search("parse json")
         
-        return [r[0] if isinstance(r, tuple) else r for r in results]
+        # Convert results to CodeElement list
+        code_elements = []
+        for r in results:
+            if isinstance(r, tuple) and len(r) >= 1:
+                if isinstance(r[0], CodeElement):
+                    code_elements.append(r[0])
+            elif isinstance(r, CodeElement):
+                code_elements.append(r)
+        
+        return code_elements
     
     def find_logging_classes(self) -> List[CodeElement]:
         """2) Znajdowanie klas odpowiedzialnych za logowanie"""
@@ -136,7 +155,13 @@ class CodeAnalysisUseCases:
         
         for pattern in logging_patterns:
             pattern_results = self.code_engine.search(pattern)
-            results.extend([r[0] if isinstance(r, tuple) else r for r in pattern_results])
+            # Convert results to CodeElement list
+            for r in pattern_results:
+                if isinstance(r, tuple) and len(r) >= 1:
+                    if isinstance(r[0], CodeElement):
+                        results.append(r[0])
+                elif isinstance(r, CodeElement):
+                    results.append(r)
         
         # Filter for classes and functions related to logging
         filtered_results = []

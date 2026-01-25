@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from ..core import TreeNode, NodeType, NodeMetadata
 
 
-@dataclass
+@dataclass(frozen=True)
 class CodeElement:
     """Represents a code element (function, class, etc.)"""
     name: str
@@ -27,11 +27,14 @@ class CodeElement:
     
     def __post_init__(self):
         if self.decorators is None:
-            self.decorators = []
+            object.__setattr__(self, 'decorators', [])
         if self.imports is None:
-            self.imports = []
+            object.__setattr__(self, 'imports', [])
         if self.calls is None:
-            self.calls = []
+            object.__setattr__(self, 'calls', [])
+    
+    def __hash__(self):
+        return hash((self.name, self.type, self.line_start, self.line_end))
 
 
 class LanguageParser(ABC):
@@ -79,7 +82,7 @@ class PythonParser(LanguageParser):
         elements.extend(self.extract_classes(content))
         return elements
     
-    def extract_imports(self, content: str) -> List[str]:
+    def extract_imports(self, content: str) -> List[CodeElement]:
         """Extract import statements"""
         imports = []
         tree = ast.parse(content)
@@ -87,11 +90,25 @@ class PythonParser(LanguageParser):
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    imports.append(alias.name)
+                    import_element = CodeElement(
+                        name=alias.name,
+                        type="import",
+                        line_start=node.lineno,
+                        line_end=node.end_lineno or node.lineno,
+                        signature=f"import {alias.name}"
+                    )
+                    imports.append(import_element)
             elif isinstance(node, ast.ImportFrom):
                 module = node.module or ""
                 for alias in node.names:
-                    imports.append(f"{module}.{alias.name}")
+                    import_element = CodeElement(
+                        name=f"{module}.{alias.name}",
+                        type="import",
+                        line_start=node.lineno,
+                        line_end=node.end_lineno or node.lineno,
+                        signature=f"from {module} import {alias.name}"
+                    )
+                    imports.append(import_element)
         
         return imports
     
@@ -194,20 +211,30 @@ class JavaScriptParser(LanguageParser):
         elements.extend(self.extract_classes(content))
         return elements
     
-    def extract_imports(self, content: str) -> List[str]:
+    def extract_imports(self, content: str) -> List[CodeElement]:
         """Extract import statements using regex"""
         imports = []
         
         # ES6 imports
         import_patterns = [
-            r'import\s+.*\s+from\s+[\'"]([^\'"]+)[\'"]',
-            r'import\s+[\'"]([^\'"]+)[\'"]',
-            r'require\([\'"]([^\'"]+)[\'"]\)'
+            (r'import\s+.*\s+from\s+[\'"]([^\'"]+)[\'"]', "import"),
+            (r'import\s+[\'"]([^\'"]+)[\'"]', "import"),
+            (r'require\([\'"]([^\'"]+)[\'"]\)', "require")
         ]
         
-        for pattern in import_patterns:
-            matches = re.findall(pattern, content)
-            imports.extend(matches)
+        lines = content.split('\n')
+        for i, line in enumerate(lines, 1):
+            for pattern, import_type in import_patterns:
+                match = re.search(pattern, line)
+                if match:
+                    import_element = CodeElement(
+                        name=match.group(1),
+                        type="import",
+                        line_start=i,
+                        line_end=i,
+                        signature=line.strip()
+                    )
+                    imports.append(import_element)
         
         return imports
     
@@ -282,28 +309,45 @@ class GoParser(LanguageParser):
         elements.extend(self.extract_functions(content))
         return elements
     
-    def extract_imports(self, content: str) -> List[str]:
+    def extract_imports(self, content: str) -> List[CodeElement]:
         """Extract import statements"""
         imports = []
         
         # Go import patterns
         patterns = [
-            r'import\s+[\'"]([^\'"]+)[\'"]',
-            r'import\s*\(\s*([^)]+)\s*\)',
+            (r'import\s+[\'"]([^\'"]+)[\'"]', "import"),
+            (r'import\s*\(\s*([^)]+)\s*\)', "import_block"),
         ]
         
-        for pattern in patterns:
-            matches = re.findall(pattern, content, re.MULTILINE | re.DOTALL)
-            for match in matches:
-                if '\n' in match:
-                    # Multi-line import block
-                    lines = match.strip().split('\n')
-                    for line in lines:
-                        line = line.strip().strip('"\'')
-                        if line:
-                            imports.append(line)
-                else:
-                    imports.append(match.strip('"\''))
+        lines = content.split('\n')
+        for i, line in enumerate(lines, 1):
+            for pattern, import_type in patterns:
+                match = re.search(pattern, line, re.MULTILINE | re.DOTALL)
+                if match:
+                    if import_type == "import_block":
+                        # Multi-line import block
+                        block_content = match.group(1)
+                        block_lines = block_content.strip().split('\n')
+                        for block_line in block_lines:
+                            block_line = block_line.strip().strip('"\'')
+                            if block_line:
+                                import_element = CodeElement(
+                                    name=block_line,
+                                    type="import",
+                                    line_start=i,
+                                    line_end=i,
+                                    signature=f"import {block_line}"
+                                )
+                                imports.append(import_element)
+                    else:
+                        import_element = CodeElement(
+                            name=match.group(1).strip('"\''),
+                            type="import",
+                            line_start=i,
+                            line_end=i,
+                            signature=line.strip()
+                        )
+                        imports.append(import_element)
         
         return imports
     
@@ -370,12 +414,24 @@ class JavaParser(LanguageParser):
         elements.extend(self.extract_classes(content))
         return elements
     
-    def extract_imports(self, content: str) -> List[str]:
+    def extract_imports(self, content: str) -> List[CodeElement]:
         """Extract import statements"""
         imports = []
         pattern = r'import\s+([^;]+);'
-        matches = re.findall(pattern, content)
-        imports.extend(matches)
+        
+        lines = content.split('\n')
+        for i, line in enumerate(lines, 1):
+            match = re.search(pattern, line)
+            if match:
+                import_element = CodeElement(
+                    name=match.group(1).strip(),
+                    type="import",
+                    line_start=i,
+                    line_end=i,
+                    signature=line.strip()
+                )
+                imports.append(import_element)
+        
         return imports
     
     def extract_functions(self, content: str) -> List[CodeElement]:
