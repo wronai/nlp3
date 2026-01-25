@@ -121,6 +121,14 @@ nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python
 --file-patterns "*.py" # Wzorce plików
 --json                  # Wyjście JSON
 --yaml                  # Wyjście YAML (domyślny)
+--explain               # Pokaż wyjaśnienia
+
+# Opcje dla komend function search
+--limit 20              # Limit wyników (domyślnie 20)
+--min-score 0.1         # Minimalny score
+--explain               # Pokaż wyjaśnienia
+--json                  # Wyjście JSON
+--yaml                  # Wyjście YAML (domyślny)
 ```
 
 ### Smart Search (Recommended)
@@ -330,6 +338,14 @@ nlp3 content "password" . --file-patterns "*.py"  # Tylko w plikach Python
 --limit 50              # Limit wyników (domyślnie 50)
 --case-sensitive        # Wrażliwość na wielkość liter
 --file-patterns "*.py" # Wzorce plików
+--json                  # Wyjście JSON
+--yaml                  # Wyjście YAML (domyślny)
+--explain               # Pokaż wyjaśnienia
+
+# Opcje dla komend function search
+--limit 20              # Limit wyników (domyślnie 20)
+--min-score 0.1         # Minimalny score
+--explain               # Pokaż wyjaśnienia
 --json                  # Wyjście JSON
 --yaml                  # Wyjście YAML (domyślny)
 ```

@@ -445,6 +445,10 @@ def function(
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
     
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
+    
     # Call the search function directly
     search_function_cmd(
         query=query,
@@ -482,6 +486,10 @@ def function_name(
     sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
+    
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
     
     # Call the search_command directly
     search_command(
@@ -522,6 +530,10 @@ def function_content(
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
     
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
+    
     # Call the search_command directly
     search_command(
         query=query,
@@ -560,6 +572,10 @@ def function_input(
     sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
+    
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
     
     # Call the search_command directly
     search_command(
@@ -600,6 +616,10 @@ def function_output(
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
     
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
+    
     # Call the search_command directly
     search_command(
         query=query,
@@ -635,9 +655,13 @@ def search_class(
     from nlp3.cli import search_command
     
     # Update sys.argv to call search_command
-    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "class"] + [
+    sys.argv = [sys.argv[0], "search", "search-class", query, directory, "--node-types", "class"] + [
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
+    
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
     
     # Call the search_command directly
     search_command(
@@ -678,6 +702,10 @@ def method(
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
     
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
+    
     # Call the search_command directly
     search_command(
         query=query,
@@ -716,6 +744,10 @@ def variable(
     sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "variable"] + [
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
+    
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
     
     # Call the search_command directly
     search_command(
@@ -756,6 +788,10 @@ def module(
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
     
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
+    
     # Call the search_command directly
     search_command(
         query=query,
@@ -794,6 +830,10 @@ def import_(
     sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "import"] + [
         arg for arg in sys.argv[5:] if arg.startswith("--")
     ]
+    
+    # Add --yaml flag if yaml_output is True and not already present
+    if yaml_output and "--yaml" not in sys.argv:
+        sys.argv.append("--yaml")
     
     # Call the search_command directly
     search_command(
