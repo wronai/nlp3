@@ -1,108 +1,130 @@
-# NLP2Tree - Makefile
-.PHONY: help install install-dev test test-cov lint format clean build publish logs
+# Data API Tester - Makefile
+.PHONY: help build up down test test-smoke test-rest test-graphql logs clean shell quick validate
 
 # Default target
 help:
 	@echo "╔═══════════════════════════════════════════════════════════╗"
-	@echo "║              NLP2Tree - Available Commands              ║"
+	@echo "║           Data API Tester - Available Commands            ║"
 	@echo "╠═══════════════════════════════════════════════════════════╣"
-	@echo "║  make install      - Install package in development mode  ║"
-	@echo "║  make install-dev  - Install with dev dependencies        ║"
-	@echo "║  make test         - Run unit tests                       ║"
-	@echo "║  make test-cov     - Run tests with coverage               ║"
-	@echo "║  make lint         - Run linting checks                   ║"
-	@echo "║  make format       - Format code                          ║"
-	@echo "║  make clean        - Clean build artifacts                ║"
-	@echo "║  make build        - Build package for distribution       ║"
-	@echo "║  make publish      - Publish to PyPI                      ║"
-	@echo "║  make logs         - Show and manage logs                 ║"
+	@echo "║  make build        - Build all Docker images              ║"
+	@echo "║  make up           - Start all services                   ║"
+	@echo "║  make down         - Stop all services                    ║"
+	@echo "║  make test         - Run all API tests                    ║"
+	@echo "║  make test-smoke   - Run smoke tests only                 ║"
+	@echo "║  make test-rest    - Run REST API tests only              ║"
+	@echo "║  make test-graphql - Run GraphQL tests only               ║"
+	@echo "║  make logs         - View service logs                    ║"
+	@echo "║  make shell        - Open shell in tester container       ║"
+	@echo "║  make clean        - Remove containers and volumes        ║"
+	@echo "║  make quick URL=   - Quick test a single URL              ║"
 	@echo "╚═══════════════════════════════════════════════════════════╝"
 
-# Install package
-install:
-	pip install -e .
+# Build all images
+build:
+	docker-compose build
 
-# Install with dev dependencies
-install-dev:
-	pip install -e ".[dev]"
+# Start services
+up:
+	docker-compose up -d
+	@echo "Waiting for services to be ready..."
+	@sleep 5
+	@echo "Services started!"
+	@echo "  REST API:    http://localhost:3000"
+	@echo "  GraphQL:     http://localhost:4000"
+	@echo "  JSON Server: http://localhost:3001"
+	@echo "  WebSocket:   ws://localhost:8765"
+	@echo "  SOAP:        http://localhost:8080"
+	@echo "  Results:     http://localhost:8888"
 
-# Run unit tests
+# Stop services
+down:
+	docker-compose down
+
+# Run all tests
 test:
-	python -m pytest tests/ -v
+	docker-compose run --rm api-tester run --config config/test-config.yaml
 
-# Run tests with coverage
-test-cov:
-	python -m pytest tests/ -v --cov=src --cov-report=html --cov-report=term
+# Run smoke tests
+test-smoke:
+	docker-compose run --rm api-tester run --tags smoke
 
-# Run linting
-lint:
-	ruff check src/ tests/
-	mypy src/
+# Run REST tests
+test-rest:
+	docker-compose run --rm api-tester run --tags rest
 
-# Format code
-format:
-	ruff format src/ tests/
-	black src/ tests/
+# Run GraphQL tests
+test-graphql:
+	docker-compose run --rm api-tester run --tags graphql
 
-# Clean build artifacts
-clean:
-	rm -rf build/
-	rm -rf dist/
-	rm -rf *.egg-info/
-	rm -rf .pytest_cache/
-	rm -rf .coverage
-	rm -rf htmlcov/
-	find . -type d -name __pycache__ -exec rm -rf {} +
-	find . -type f -name "*.pyc" -delete
+# Run tests with HTML report
+test-report:
+	docker-compose run --rm api-tester run --output /app/results/report.html --format html
+	@echo "Report saved to results/report.html"
 
-# Build package for distribution
-build: clean
-	python -m build
+# Run tests with JSON output
+test-json:
+	docker-compose run --rm api-tester run --output /app/results/report.json --format json
+	@echo "Report saved to results/report.json"
 
-# Publish to PyPI
-publish: build
-	python -m twine upload dist/*
-
-# Development setup
-dev: install-dev
-	@echo "Development environment setup complete!"
-	@echo "Run 'make test' to verify installation"
-
-# Quick test of CLI
-test-cli:
-	nlp2tree --help
-	nlp2tree parse "znajdź pliki .py"
-	nlp2tree explore '{"test": "data"}' --depth 2
-
-# Show and manage logs
+# View logs
 logs:
-	@echo "=== NLP2Tree Logs ==="
-	@mkdir -p logs
-	@if [ -d "logs" ] && [ -n "$$(ls -A logs 2>/dev/null)" ]; then \
-		echo "Available log files:"; \
-		ls -la logs/; \
-		echo ""; \
-		echo "Recent log entries:"; \
-		for log in logs/*.log; do \
-			if [ -f "$$log" ]; then \
-				echo "--- $$log ---"; \
-				tail -n 20 "$$log" 2>/dev/null || echo "File empty or unreadable"; \
-				echo ""; \
-			fi; \
-		done; \
-	else \
-		echo "No log files found in logs/ directory"; \
-		echo "Logs directory created for future log files"; \
-	fi
-	@echo ""
-	@echo "=== System Logs ==="
-	@echo "Recent pytest activity:"
-	@if [ -f ".pytest_cache/.pytest_version" ]; then \
-		echo "Pytest cache found"; \
-		ls -la .pytest_cache/ 2>/dev/null | head -5; \
-	else \
-		echo "No pytest cache found"; \
-	fi
-	@echo ""
-	@echo "Recent git activity:"
-	@git log --oneline -n 5 2>/dev/null || echo "Not a git repository or no history"
+	docker-compose logs -f
+
+# View specific service logs
+logs-%:
+	docker-compose logs -f $*
+
+# Open shell in tester container
+shell:
+	docker-compose run --rm api-tester shell
+
+# Quick test a URL
+quick:
+ifndef URL
+	@echo "Usage: make quick URL=http://example.com/api/health"
+else
+	docker-compose run --rm api-tester quick $(URL)
+endif
+
+# Validate a file
+validate:
+ifndef FILE
+	@echo "Usage: make validate FILE=data.json SCHEMA=schemas/user.json"
+else
+ifndef SCHEMA
+	@echo "Usage: make validate FILE=data.json SCHEMA=schemas/user.json"
+else
+	docker-compose run --rm api-tester validate $(FILE) $(SCHEMA)
+endif
+endif
+
+# Clean up
+clean:
+	docker-compose down -v --remove-orphans
+	rm -rf results/*.json results/*.html
+	@echo "Cleaned up containers, volumes, and results"
+
+# Rebuild and restart
+restart: down build up
+
+# Run Python unit tests (local)
+pytest:
+	pytest tests/ -v
+
+# Run Python unit tests with coverage
+pytest-cov:
+	pytest tests/ -v --cov=src --cov-report=html
+
+# Check service health
+health:
+	@echo "Checking services..."
+	@curl -sf http://localhost:3000/health && echo "✓ REST API OK" || echo "✗ REST API FAILED"
+	@curl -sf http://localhost:4000/.well-known/apollo/server-health 2>/dev/null && echo "✓ GraphQL OK" || echo "✗ GraphQL FAILED"
+	@curl -sf http://localhost:3001/profile && echo "✓ JSON Server OK" || echo "✗ JSON Server FAILED"
+	@curl -sf http://localhost:8080/health && echo "✓ SOAP OK" || echo "✗ SOAP FAILED"
+
+# Development: watch and run tests
+dev:
+	docker-compose up -d
+	@echo "Development mode - services running"
+	@echo "Run 'make test' to execute tests"
