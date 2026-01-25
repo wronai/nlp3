@@ -179,7 +179,7 @@ class HTMLRenderer:
         html += f'{"&nbsp;" * (depth * 4)}📁 {node.name} ({node_class})'
         
         # Size
-        if node.metadata.size:
+        if node.metadata and node.metadata.size:
             size = node.metadata.size
             if size < 1024:
                 size_str = f"{size}B"

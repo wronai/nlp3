@@ -11,13 +11,13 @@ from typing import List, Dict, Optional, Any, Union
 from dataclasses import dataclass
 import logging
 
-from ..tree_adapter import BaseTreeNode, NodeType, TreeAdapter
-from .code_model import CodeNode, NodeType as CodeNodeType, Language, CodeRepository
-from .universal_parser import UniversalCodeParser, ParseResult
+from ..core import TreeNode, NodeType, TreeAdapter
+from ..code_model import CodeNode, NodeType as CodeNodeType, Language, CodeRepository
+from ..universal_parser import UniversalCodeParser, ParseResult
 from ..nlp import NLPEngine, IntentType, PredicateType
 
 
-class CodeTreeNode(BaseTreeNode):
+class CodeTreeNode(TreeNode):
     """Tree node implementation for code structures"""
     
     def __init__(self, code_node: CodeNode):
@@ -36,7 +36,7 @@ class CodeTreeNode(BaseTreeNode):
         }
         
         super().__init__(
-            name=code_node.display_name,
+            name=code_node.display_name or code_node.name or "unknown",
             node_type=type_mapping.get(code_node.node_type, NodeType.LEAF),
             metadata=CodeNodeMetadata(code_node)
         )
@@ -53,6 +53,10 @@ class CodeTreeNode(BaseTreeNode):
     @property
     def children(self) -> List['CodeTreeNode']:
         """Get child nodes"""
+        return self._children
+    
+    def get_children(self) -> List['CodeTreeNode']:
+        """Get child nodes (method for compatibility)"""
         return self._children
     
     @property
@@ -110,7 +114,7 @@ class UniversalCodeAdapter(TreeAdapter):
     
     def _is_code_file(self, path: Path) -> bool:
         """Check if file is a code file"""
-        from .universal_parser import LanguageDetector
+        from ..universal_parser import LanguageDetector
         return LanguageDetector.detect_language(str(path)) != Language.UNKNOWN
     
     async def build_tree(self, source: Union[str, Path, CodeRepository], preload: bool = False) -> CodeTreeNode:
@@ -128,7 +132,14 @@ class UniversalCodeAdapter(TreeAdapter):
                     for module in result.nodes:
                         self.repository.add_module(module)
                 else:
-                    raise ValueError(f"Failed to parse file: {result.errors}")
+                    # Try fallback parser if tree-sitter fails
+                    fallback_result = self.parser.fallback_parser.parse_file(str(path))
+                    if fallback_result.success:
+                        self.repository = CodeRepository(name="single_file", root_path=str(path.parent))
+                        for module in fallback_result.nodes:
+                            self.repository.add_module(module)
+                    else:
+                        raise ValueError(f"Failed to parse file: {fallback_result.errors}")
             else:
                 raise ValueError(f"Source not found: {source}")
         else:

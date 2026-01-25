@@ -41,6 +41,9 @@ class JsonNode(BaseTreeNode):
         elif isinstance(value, list):
             metadata.size = len(value)
             metadata.mime_type = 'application/json-array'
+        else:
+            metadata.size = 0  # Fallback for None or other types
+            metadata.mime_type = 'application/unknown'
         
         super().__init__(
             name=str(key),

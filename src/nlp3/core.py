@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import asyncio
 import os
 import time
+import logging
 from pathlib import Path
 
 
@@ -163,8 +164,24 @@ class TreeNavigator:
         
         results = []
         
+        # Handle code-specific intents
+        if parsed_query.intent.type == IntentType.SECURITY_SCAN:
+            results = self._handle_security_scan(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.DEPENDENCY_ANALYSIS:
+            results = self._handle_dependency_analysis(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.CODE_SEARCH:
+            results = self._handle_code_search(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.FUNCTION_ANALYSIS:
+            results = self._handle_function_analysis(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.METRICS:
+            results = self._handle_metrics(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.REFACTOR:
+            results = self._handle_refactor(tree, parsed_query.intent.predicates)
+        elif parsed_query.intent.type == IntentType.DEBUG:
+            results = self._handle_debug(tree, parsed_query.intent.predicates)
+        
         # If it's a FIND or LIST intent, search the tree
-        if parsed_query.intent.type in [IntentType.FIND, IntentType.LIST]:
+        elif parsed_query.intent.type in [IntentType.FIND, IntentType.LIST]:
             results = self._search_tree(tree, parsed_query.intent.predicates)
         
         # If it's a TREE intent, return the root
@@ -177,6 +194,184 @@ class TreeNavigator:
         
         return results
     
+    def _handle_security_scan(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle security scan queries"""
+        results = []
+        
+        # Security patterns to look for
+        security_patterns = [
+            'eval', 'exec', 'subprocess', 'os.system', 'shell_exec',
+            'sql', 'execute', 'query', 'input', 'request', 'pickle',
+            'marshal', 'compile', '__import__'
+        ]
+        
+        for node in self._flatten_tree(tree):
+            # Check node content for security patterns
+            content = self._get_node_content(node).lower()
+            if any(pattern in content for pattern in security_patterns):
+                results.append(node)
+        
+        # Debug: Show what we found
+        print(f"DEBUG: Security scan found {len(results)} results")
+        for i, result in enumerate(results[:3]):  # Show first 3
+            print(f"DEBUG: Result {i}: name='{result.name}', type={getattr(result.node_type, 'value', 'unknown')}")
+        
+        return results
+    
+    def _handle_dependency_analysis(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle dependency analysis queries"""
+        results = []
+        
+        for predicate in predicates:
+            if predicate.type == PredicateType.IMPORT:
+                # Find nodes that import specific dependency
+                for node in self._flatten_tree(tree):
+                    content = self._get_node_content(node)
+                    if predicate.value.lower() in content.lower():
+                        results.append(node)
+        
+        return results
+    
+    def _handle_code_search(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle code search queries"""
+        from .nlp import PredicateType
+        results = []
+        
+        for predicate in predicates:
+            if predicate.type == PredicateType.FUNCTION:
+                # Find functions by name
+                for node in self._flatten_tree(tree):
+                    if self._is_function_node(node) and node.name and node.name.lower() == predicate.value.lower():
+                        results.append(node)
+            
+            elif predicate.type == PredicateType.CLASS_NAME:
+                # Find classes by name
+                for node in self._flatten_tree(tree):
+                    if self._is_class_node(node) and node.name and node.name.lower() == predicate.value.lower():
+                        results.append(node)
+        
+        return results
+    
+    def _handle_function_analysis(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle function analysis queries"""
+        results = []
+        
+        for predicate in predicates:
+            if predicate.type == PredicateType.FUNCTION:
+                # Find specific function for analysis
+                for node in self._flatten_tree(tree):
+                    if self._is_function_node(node) and node.name and node.name.lower() == predicate.value.lower():
+                        results.append(node)
+        
+        return results
+    
+    def _handle_metrics(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle metrics queries"""
+        # Return all nodes for metrics analysis
+        return self._flatten_tree(tree)
+    
+    def _handle_refactor(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle refactoring queries"""
+        results = []
+        
+        # Look for code smells
+        for node in self._flatten_tree(tree):
+            content = self._get_node_content(node)
+            
+            # Long functions/classes
+            if len(content.split('\n')) > 50:
+                results.append(node)
+            
+            # High complexity (simple heuristic)
+            complexity_indicators = ['if ', 'for ', 'while ', 'try:', 'except', 'with ']
+            complexity = sum(content.count(indicator) for indicator in complexity_indicators)
+            if complexity > 10:
+                results.append(node)
+        
+        return results
+    
+    def _handle_debug(self, tree: TreeNode, predicates: List) -> List[TreeNode]:
+        """Handle debug queries"""
+        results = []
+        
+        # Look for debug patterns
+        debug_patterns = ['print(', 'console.log', 'debug', 'trace', 'logging']
+        
+        for node in self._flatten_tree(tree):
+            content = self._get_node_content(node).lower()
+            if any(pattern in content for pattern in debug_patterns):
+                results.append(node)
+        
+        return results
+    
+    def _flatten_tree(self, tree: TreeNode) -> List[TreeNode]:
+        """Flatten tree to list of all nodes"""
+        nodes = [tree]
+        # Handle both property and method access
+        if hasattr(tree, 'children'):
+            if callable(tree.children):
+                children = tree.children()
+            else:
+                children = tree.children  # Property access
+            for child in children:
+                nodes.extend(self._flatten_tree(child))
+        return nodes
+    
+    def _get_node_content(self, node: TreeNode) -> str:
+        """Get searchable content from node"""
+        content_parts = []
+        
+        # Add name
+        if node.name:
+            content_parts.append(node.name)
+        
+        # Add value/content (this should get the source code from CodeTreeNode)
+        if hasattr(node, 'value') and node.value:
+            if isinstance(node.value, str):
+                content_parts.append(node.value)
+        
+        # Add body/source code (for CodeNode)
+        if hasattr(node, 'body') and node.body:
+            if isinstance(node.body, str):
+                content_parts.append(node.body)
+        
+        # Add docstring
+        if hasattr(node, 'docstring') and node.docstring:
+            if isinstance(node.docstring, str):
+                content_parts.append(node.docstring)
+        
+        # Add signature
+        if hasattr(node, 'signature') and node.signature:
+            if hasattr(node.signature, 'text') and node.signature.text:
+                content_parts.append(node.signature.text)
+        
+        # Add metadata
+        if hasattr(node, 'metadata') and node.metadata:
+            # Handle NodeMetadata object
+            metadata_dict = {}
+            if hasattr(node.metadata, '__dict__'):
+                metadata_dict = node.metadata.__dict__
+            elif isinstance(node.metadata, dict):
+                metadata_dict = node.metadata
+            
+            for key, value in metadata_dict.items():
+                if isinstance(value, str):
+                    content_parts.append(value)
+        
+        return ' '.join(content_parts)
+    
+    def _is_function_node(self, node: TreeNode) -> bool:
+        """Check if node represents a function"""
+        if hasattr(node, 'metadata') and node.metadata:
+            return node.metadata.get('node_type') == 'function'
+        return False
+    
+    def _is_class_node(self, node: TreeNode) -> bool:
+        """Check if node represents a class"""
+        if hasattr(node, 'metadata') and node.metadata:
+            return node.metadata.get('node_type') == 'class'
+        return False
+    
     def _search_tree(self, node: TreeNode, predicates: List, results: List[TreeNode] = None) -> List[TreeNode]:
         """Recursively search tree for nodes matching predicates"""
         if results is None:
@@ -187,8 +382,13 @@ class TreeNavigator:
             results.append(node)
         
         # Recursively search children
-        for child in node.children():
-            self._search_tree(child, predicates, results)
+        if hasattr(node, 'children'):
+            if callable(node.children):
+                children = node.children()
+            else:
+                children = node.children  # Property access
+            for child in children:
+                self._search_tree(child, predicates, results)
         
         return results
     
@@ -200,9 +400,13 @@ class TreeNavigator:
             return True
         
         for predicate in predicates:
+            # Handle None predicate values
+            if predicate is None or predicate.value is None:
+                continue
+                
             if predicate.type == PredicateType.EXTENSION:
                 # Check file extension
-                if not node.name.endswith(predicate.value):
+                if not node.name or not node.name.endswith(predicate.value):
                     return False
             
             elif predicate.type == PredicateType.NAME:
@@ -216,7 +420,7 @@ class TreeNavigator:
             
             elif predicate.type == PredicateType.SIZE:
                 # Check file size
-                if not node.metadata.size:
+                if not node.metadata or not node.metadata.size:
                     return False
                 
                 if predicate.operator == ">":

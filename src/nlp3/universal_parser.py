@@ -171,11 +171,15 @@ class TreeSitterParser:
         
         # Parse with tree-sitter
         try:
-            parser = tree_sitter.Parser()
             language_parser = self.parsers[language]
             
-            # Create parser with language (new API)
-            parser = tree_sitter.Parser(language_parser)
+            # Wrap PyCapsule in tree_sitter.Language object if needed
+            if hasattr(language_parser, '__class__') and language_parser.__class__.__name__ == 'PyCapsule':
+                language_parser = tree_sitter.Language(language_parser)
+            
+            # Create parser with language using the correct API
+            parser = tree_sitter.Parser()
+            parser.language = language_parser
             
             tree = parser.parse(bytes(content, "utf-8"))
             
@@ -210,7 +214,7 @@ class ASTToCodeNodeConverter:
         )
         
         # Process children
-        for child in ts_node.children:
+        for i, child in enumerate(ts_node.children):
             converted = self._convert_node(child)
             if converted:
                 root_node.add_child(converted)

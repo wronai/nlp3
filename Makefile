@@ -1,6 +1,6 @@
 # NLP3 Makefile
 
-.PHONY: help install test test-unit test-e2e test-all clean lint format examples
+.PHONY: help install test test-unit test-e2e test-all test-search clean lint format examples publish bump-patch
 
 # Default target
 help:
@@ -11,11 +11,14 @@ help:
 	@echo "  test        - Run tests"
 	@echo "  test-unit   - Run unit tests"
 	@echo "  test-e2e    - Run end-to-end tests"
+	@echo "  test-search - Run optimized search tests (18 tests)"
 	@echo "  test-all    - Run all tests"
 	@echo "  clean       - Clean build artifacts"
 	@echo "  lint        - Run linting"
 	@echo "  format      - Format code"
 	@echo "  examples    - Run examples"
+	@echo "  bump-patch  - Bump patch version"
+	@echo "  publish     - Build and publish package to PyPI"
 	@echo "  help        - Show this help"
 
 # Installation
@@ -32,6 +35,9 @@ test-unit:
 
 test-e2e:
 	pytest tests/test_e2e.py -v -s
+
+test-search:
+	PYTHONPATH=$(PWD)/src python3 -m pytest tests/test_search_e2e.py -v -s
 
 test-all:
 	pytest tests/ -v --tb=short
@@ -83,7 +89,19 @@ quick-test:
 
 # Build distribution
 build:
-	python -m build
+	python3 -m build
+
+# Bump patch version
+bump-patch:
+	@echo "Bumping patch version..."
+	bump2version patch --no-tag
+	@echo "Version bumped successfully!"
+
+# Publish to PyPI
+publish: bump-patch clean build
+	@echo "Publishing to PyPI..."
+	twine upload dist/*
+	@echo "Package published successfully!"
 
 # Install in development mode
 dev-install:

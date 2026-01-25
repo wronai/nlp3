@@ -300,11 +300,14 @@ class OptimizedSearchEngine:
         # Parse changed files
         updated_nodes = []
         for file_path in changed_files:
+            # Convert string to Path if needed
+            file_path_obj = Path(file_path) if isinstance(file_path, str) else file_path
+            
             # Remove old nodes from indices
-            self._remove_file_from_indices(file_path)
+            self._remove_file_from_indices(file_path_obj)
             
             # Parse and add new nodes
-            nodes = self.parser.parse_file(file_path)
+            nodes = self.parser.parse_file(file_path_obj)
             updated_nodes.extend(nodes)
         
         # Update indices

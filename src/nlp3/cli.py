@@ -5,13 +5,14 @@ import typer
 from rich.console import Console
 from rich.table import Table
 from rich.tree import Tree as RichTree
-from typing import Optional, Any
+from typing import Optional, Any, List
 from pathlib import Path
 from datetime import datetime
 
 from .core import TreeNavigator, TreeNode, NodeType
 from .nlp import NLPEngine
 from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HTMLAdapter, RESTAdapter, CodeTreeAdapter
+from .adapters.universal_code_adapter import UniversalCodeAdapter
 from .output.html import HTMLRenderer
 from .output.yaml import YAMLRenderer
 from .output.csv import CSVRenderer
@@ -32,7 +33,7 @@ class TreeRenderer:
     """Render tree structures using Rich"""
     
     @staticmethod
-    def render_table(nodes: list[TreeNode], title: str = "Results"):
+    def render_table(nodes: List[TreeNode], title: str = "Results"):
         """Render results as a table"""
         table = Table(title=title, show_header=True, header_style="bold magenta")
         table.add_column("Name", style="cyan", no_wrap=True)
@@ -43,7 +44,7 @@ class TreeRenderer:
         
         for node in nodes:
             size_str = ""
-            if node.metadata.size:
+            if hasattr(node, 'metadata') and node.metadata and hasattr(node.metadata, 'size'):
                 size = node.metadata.size
                 if size < 1024:
                     size_str = f"{size}B"
@@ -55,16 +56,16 @@ class TreeRenderer:
                     size_str = f"{size/1024**3:.1f}GB"
             
             modified_str = ""
-            if node.metadata.modified:
+            if hasattr(node, 'metadata') and node.metadata and hasattr(node.metadata, 'modified') and node.metadata.modified:
                 import datetime
                 modified_str = datetime.datetime.fromtimestamp(node.metadata.modified).strftime("%Y-%m-%d %H:%M")
             
             table.add_row(
                 node.name,
-                node.node_type.value,
+                getattr(node.node_type, 'value', 'unknown'),
                 size_str,
                 modified_str,
-                node.path
+                getattr(node, 'path', 'unknown')
             )
         
         console.print(table)
@@ -81,7 +82,7 @@ class TreeRenderer:
                 label += f" [dim]({node.node_type.value})[/dim]"
             
             # Add metadata
-            if node.metadata.size:
+            if hasattr(node, 'metadata') and node.metadata and hasattr(node.metadata, 'size'):
                 size = node.metadata.size
                 if size < 1024:
                     size_str = f"{size}B"
@@ -95,7 +96,8 @@ class TreeRenderer:
             child = parent.add(label)
             
             # Add children
-            for child_node in node.children():
+            children = node.children() if hasattr(node, 'children') and callable(node.children) else node.get_children()
+            for child_node in children:
                 add_node(child, child_node)
         
         add_node(tree, root_node)
@@ -106,6 +108,7 @@ def create_navigator() -> TreeNavigator:
     """Create and configure TreeNavigator with adapters"""
     navigator = TreeNavigator()
     # Order matters - more specific adapters first
+    # navigator.register_adapter(UniversalCodeAdapter())  # Universal code parser (highest priority for code) - TEMPORARILY DISABLED
     navigator.register_adapter(CodeTreeAdapter())  # Code analysis adapter
     navigator.register_adapter(RESTAdapter())  # Most specific for URLs
     navigator.register_adapter(HTMLAdapter())  # HTML files
@@ -162,15 +165,18 @@ def query(
                 import json
                 nodes = []
                 for node in results:
+                    node_metadata = {}
+                    if hasattr(node, 'metadata') and node.metadata:
+                        node_metadata = {
+                            "size": getattr(node.metadata, 'size', 0),
+                            "modified": getattr(node.metadata, 'modified', None),
+                            "mime_type": getattr(node.metadata, 'mime_type', 'unknown'),
+                        }
                     nodes.append({
                         "name": node.name,
-                        "path": node.path,
-                        "type": node.node_type.value,
-                        "metadata": {
-                            "size": node.metadata.size,
-                            "modified": node.metadata.modified,
-                            "mime_type": node.metadata.mime_type,
-                        }
+                        "path": getattr(node, 'path', 'unknown'),
+                        "type": getattr(node.node_type, 'value', 'unknown'),
+                        "metadata": node_metadata
                     })
                 output = {
                     "metadata": {
@@ -255,7 +261,7 @@ def explore(
                 TreeRenderer.render_tree(tree, f"Exploring: {source}")
             elif format_output == "table":
                 # Collect all nodes up to specified depth
-                def collect_nodes(node: TreeNode, current_depth: int = 0) -> list[TreeNode]:
+                def collect_nodes(node: TreeNode, current_depth: int = 0) -> List[TreeNode]:
                     if current_depth >= depth:
                         return [node]
                     nodes = [node]
@@ -317,7 +323,7 @@ def inspect(
                 
                 # Node info
                 node_info = f"{node.name} ({node.node_type.value})"
-                if node.metadata.size:
+                if node.metadata and node.metadata.size:
                     size = node.metadata.size
                     if size < 1024:
                         size_str = f"{size}B"
@@ -431,9 +437,9 @@ def search_command(
     repository: Optional[str] = typer.Argument(None, help="Path to repository (default: current)"),
     index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
     search_type: str = typer.Option("hybrid", "--type", help="Search type"),
-    node_types: Optional[list[str]] = typer.Option(None, "--node-types", help="Filter by node types"),
-    languages: Optional[list[str]] = typer.Option(None, "--languages", help="Filter by languages"),
-    file_patterns: Optional[list[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    node_types: Optional[List[str]] = typer.Option(None, "--node-types", help="Filter by node types"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
     limit: int = typer.Option(20, "--limit", help="Maximum results"),
     min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
     explain: bool = typer.Option(False, "--explain", help="Show explanations"),
@@ -474,7 +480,7 @@ def search_command(
                 "total_results": len(results),
                 "results": [result.to_dict() for result in results]
             }
-            console.print(json.dumps(output, indent=2))
+            print(json.dumps(output, indent=2))
         else:
             console.print(f"Results for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
             console.print("─" * 80)
@@ -543,7 +549,7 @@ def stats(
         stats = engine.get_statistics()
         
         if json_output:
-            console.print(json.dumps(stats, indent=2))
+            print(json.dumps(stats, indent=2))
         else:
             console.print(f"[bold]Repository Statistics:[/bold] {repository}")
             console.print("=" * 50)

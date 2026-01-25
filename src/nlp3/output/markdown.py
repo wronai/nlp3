@@ -62,7 +62,7 @@ class MarkdownRenderer:
             path = node.path
             
             # Size
-            if node.metadata.size:
+            if node.metadata and node.metadata.size:
                 size = node.metadata.size
                 if size < 1024:
                     size_str = f"{size}B"
@@ -93,7 +93,7 @@ class MarkdownRenderer:
         node_info = f"{node.name} ({node.node_type.value})"
         
         # Size
-        if node.metadata.size:
+        if node.metadata and node.metadata.size:
             size = node.metadata.size
             if size < 1024:
                 size_str = f"{size}B"
