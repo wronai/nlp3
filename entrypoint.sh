@@ -46,7 +46,7 @@ case "$1" in
         fi
         
         if [ -n "$GRAPHQL_API_URL" ]; then
-            wait_for_service "$GRAPHQL_API_URL" "GraphQL API"
+            wait_for_service "$GRAPHQL_API_URL/" "GraphQL API"
         fi
         
         if [ -n "$JSON_SERVER_URL" ]; then

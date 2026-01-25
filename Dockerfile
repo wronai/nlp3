@@ -25,6 +25,7 @@ COPY src/ ./src/
 COPY tests/ ./tests/
 COPY schemas/ ./schemas/
 COPY config/ ./config/
+COPY examples/ ./examples/
 COPY entrypoint.sh .
 
 RUN chmod +x entrypoint.sh && chown -R tester:tester /app
