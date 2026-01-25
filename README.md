@@ -32,6 +32,13 @@ nlp3 function-content "return True" ./src
 nlp3 function-input "username" ./src
 nlp3 function-output "bool" ./src
 
+# Dodatkowe komendy strukturalne
+nlp3 class "User" ./src
+nlp3 method "validate" ./src
+nlp3 variable "config" ./src
+nlp3 module "utils" ./src
+nlp3 import "requests" ./src
+
 # Szybkie komendy grep-like (NOWE!)
 nlp3 filename "validate" .                      # Wyszukaj w nazwach plików (YAML)
 nlp3 path "main" .                              # Znajdź ścieżki plików (YAML)
@@ -270,7 +277,7 @@ nlp3 explore https://api.example.com/users/1 --depth 2
 - **`nlp3 method`** - Search methods
 - **`nlp3 variable`** - Search variables
 - **`nlp3 module`** - Search modules
-- **`nlp3 import-`** - Search imports
+- **`nlp3 import`** - Search imports
 
 ### ⚡ Grep-like Commands (NEW!)
 - **`nlp3 filename`** - Search filenames (like grep -r)
@@ -366,82 +373,10 @@ nlp3 content "token" . --explain
 nlp3 filename "config" . --file-patterns "*.yml"
 
 # Wynik w YAML (domyślny)
-
-#### Multi-language Development
-
-```bash
-# Znajdź funkcje we wszystkich językach
-nlp3 function "validate" .                     # Python, JS, TS, Java, Go, Rust
-nlp3 function-name "main" .                      # Entry points
-nlp3 function-input "string" .                   # String parameters
-nlp3 function-output "bool" .                    # Boolean returns
-
-# JavaScript/TypeScript
-nlp3 function "async" . --file-patterns "*.js"  # Async functions
-nlp3 content "useState" . --file-patterns "*.tsx" # React hooks
-
-# Java
-nlp3 function "public static" . --file-patterns "*.java"  # Static methods
-nlp3 content "@Override" . --file-patterns "*.java"     # Annotations
-
-# Go
-nlp3 function "func.*Error" . --file-patterns "*.go"  # Error handling
-nlp3 content "defer" . --file-patterns "*.go"           # Defer statements
-
-# Rust
-nlp3 function "impl" . --file-patterns "*.rs"         # Implementations
-nlp3 content "Result<" . --file-patterns "*.rs"        # Error handling
-```
-
-#### AI & Machine Learning
-
-```bash
-# Znajdź kod AI/ML
-nlp3 content "import torch" . --limit 10
-nlp3 content "tensorflow" . --limit 10
-nlp3 content "sklearn" . --limit 10
-nlp3 function "predict" . --limit 15
-nlp3 function "train" . --limit 10
-
-# Deep Learning patterns
-nlp3 content "nn.Linear" . --limit 5
-nlp3 content "Conv2d" . --limit 5
-nlp3 content "BatchNorm" . --limit 5
-nlp3 function "forward" . --limit 10
-```
-
-#### Testing & Quality Assurance
-
-```bash
-# Znajdź testy
-nlp3 filename "test_" . --limit 20
-nlp3 content "assert" . --limit 30
-nlp3 function "test_" . --limit 15
-nlp3 content "unittest" . --limit 10
-
-# Test patterns
-nlp3 content "setUp" . --limit 10
-nlp3 content "tearDown" . --limit 10
-nlp3 content "@pytest" . --limit 15
-nlp3 content "describe(" . --file-patterns "*.js"  # Jest tests
-```
-
-#### Dependency Analysis
 nlp3 content "password" . --yaml
 ```
 
-#### Code Refactoring
-```bash
-# Znajdź funkcje do refaktoryzacji
-nlp3 function-name "get_" --limit 20
-nlp3 content "TODO" . --limit 20
-nlp3 content "FIXME" --limit 15
-nlp3 filename "test" . --file-patterns "*.py"
-
-# Wynik w YAML
-
 #### Multi-language Development
-
 ```bash
 # Znajdź funkcje we wszystkich językach
 nlp3 function "validate" .                     # Python, JS, TS, Java, Go, Rust
@@ -497,10 +432,6 @@ nlp3 content "setUp" . --limit 10
 nlp3 content "tearDown" . --limit 10
 nlp3 content "@pytest" . --limit 15
 nlp3 content "describe(" . --file-patterns "*.js"  # Jest tests
-```
-
-#### Dependency Analysis
-nlp3 content "TODO" . --limit 10 --yaml
 ```
 
 #### Dependency Analysis
@@ -512,6 +443,77 @@ nlp3 content "import os" .
 nlp3 content "import json" .
 ```
 
+#### Code Refactoring
+```bash
+# Znajdź funkcje do refaktoryzacji
+nlp3 function-name "get_" --limit 20
+nlp3 content "TODO" . --limit 20
+nlp3 content "FIXME" --limit 15
+nlp3 filename "test" . --file-patterns "*.py"
+
+# Wynik w YAML
+nlp3 content "TODO" . --limit 10 --yaml
+```
+
+#### Multi-language Development
+
+```bash
+# Znajdź funkcje we wszystkich językach
+nlp3 function "validate" .                     # Python, JS, TS, Java, Go, Rust
+nlp3 function-name "main" .                      # Entry points
+nlp3 function-input "string" .                   # String parameters
+nlp3 function-output "bool" .                    # Boolean returns
+
+# JavaScript/TypeScript
+nlp3 function "async" . --file-patterns "*.js"  # Async functions
+nlp3 content "useState" . --file-patterns "*.tsx" # React hooks
+
+# Java
+nlp3 function "public static" . --file-patterns "*.java"  # Static methods
+nlp3 content "@Override" . --file-patterns "*.java"     # Annotations
+
+# Go
+nlp3 function "func.*Error" . --file-patterns "*.go"  # Error handling
+nlp3 content "defer" . --file-patterns "*.go"           # Defer statements
+
+# Rust
+nlp3 function "impl" . --file-patterns "*.rs"         # Implementations
+nlp3 content "Result<" . --file-patterns "*.rs"        # Error handling
+```
+
+#### AI & Machine Learning
+
+```bash
+# Znajdź kod AI/ML
+nlp3 content "import torch" . --limit 10
+nlp3 content "tensorflow" . --limit 10
+nlp3 content "sklearn" . --limit 10
+nlp3 function "predict" . --limit 15
+nlp3 function "train" . --limit 10
+
+# Deep Learning patterns
+nlp3 content "nn.Linear" . --limit 5
+nlp3 content "Conv2d" . --limit 5
+nlp3 content "BatchNorm" . --limit 5
+nlp3 function "forward" . --limit 10
+```
+
+#### Testing & Quality Assurance
+
+```bash
+# Znajdź testy
+nlp3 filename "test_" . --limit 20
+nlp3 content "assert" . --limit 30
+nlp3 function "test_" . --limit 15
+nlp3 content "unittest" . --limit 10
+
+# Test patterns
+nlp3 content "setUp" . --limit 10
+nlp3 content "tearDown" . --limit 10
+nlp3 content "@pytest" . --limit 15
+nlp3 content "describe(" . --file-patterns "*.js"  # Jest tests
+```
+
 #### Documentation Search
 ```bash
 # Znajdź dokumentację i komentarze
@@ -519,6 +521,38 @@ nlp3 content "# TODO" .
 nlp3 content "# FIXME" .
 nlp3 content "TODO:" --case-sensitive
 nlp3 content "NOTE:" .
+```
+
+#### Advanced Query Examples
+```bash
+# Complex queries with explanations
+nlp3 search search "authentication system with JWT tokens" --explain
+nlp3 search search "database connection pooling" --explain
+nlp3 search search "REST API endpoints with validation" --explain
+
+# Performance optimization
+nlp3 content "cache" . --explain
+nlp3 content "async" . --explain
+nlp3 content "pool" . --explain
+
+# Security patterns
+nlp3 content "password" . --case-sensitive --explain
+nlp3 content "token" . --explain
+nlp3 content "hash" . --explain
+nlp3 content "encrypt" . --explain
+```
+
+#### Performance Optimization
+```bash
+# Fast grep-like commands
+nlp3 filename "config" . --limit 10          # ~1ms
+nlp3 path "main" . --limit 5                 # ~1ms
+nlp3 content "import" . --limit 20           # ~10ms
+
+# Smart search with caching
+nlp3 search index . --force                  # Build index
+nlp3 search search "validation" ./src               # ~50ms with index
+nlp3 search stats .                          # Index statistics
 ```
 
 ### Performance Comparison
@@ -529,15 +563,15 @@ nlp3 content "NOTE:" .
 | `nlp3 path` | ~1ms | Find file paths | Locate specific files |
 | `nlp3 content` | ~10ms | Search file contents | grep-like text search |
 | `nlp3 function-name` | ~100ms | Function names | Precise function search |
-| `nlp3 search` | ~50ms | Smart search | General purpose search |
+| `nlp3 search search` | ~50ms | Smart search | General purpose search |
 
 ### Smart Query Parsing
 Automatyczne wykrywanie filtrów z języka naturalnego:
 
 ```bash
-nlp3 search "python functions for validation"  # Auto-detects: function, python
-nlp3 search "javascript classes in .js files" # Auto-detects: class, javascript, *.js
-nlp3 search "import statements"               # Auto-detects: import
+nlp3 search search "python functions for validation"  # Auto-detects: function, python
+nlp3 search search "javascript classes in .js files" # Auto-detects: class, javascript, *.js
+nlp3 search search "import statements"               # Auto-detects: import
 ```
 
 ### Multiple Output Formats

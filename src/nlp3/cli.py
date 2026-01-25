@@ -25,8 +25,212 @@ app = typer.Typer(help="NLP3 - Universal Context Navigator")
 console = Console()
 
 # Create search subcommand
-search_app = typer.Typer(help="Optimized code search engine")
+search_app = typer.Typer(help="Optimized code search engine", add_completion=False)
 app.add_typer(search_app, name="search")
+
+# Add direct search command
+@app.command()
+def search(
+    query: str = typer.Argument(..., help="Search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type: hybrid, semantic, indexed"),
+    node_types: Optional[str] = typer.Option(None, "--node-types", help="Filter by node types"),
+    languages: Optional[str] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[str] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+    yaml_output: bool = typer.Option(True, "--yaml", help="Output YAML (default)"),
+):
+    """Smart search - automatically chooses between indexed and text search"""
+    perform_search(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=node_types,
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output,
+        yaml_output=yaml_output
+    )
+
+
+def perform_search(
+    query: str,
+    repository: str,
+    index_dir: str = ".nlp3_index",
+    search_type: str = "hybrid",
+    node_types: Optional[str] = None,
+    languages: Optional[str] = None,
+    file_patterns: Optional[str] = None,
+    limit: int = 20,
+    min_score: float = 0.1,
+    explain: bool = False,
+    json_output: bool = False,
+    yaml_output: bool = True,
+):
+    """Perform search with the same logic as search_command"""
+    try:
+        import time
+        import json
+        
+        repository_path = repository or "."
+        
+        # Convert string parameters to lists if needed
+        final_node_types = node_types.split(',') if node_types else None
+        final_languages = languages.split(',') if languages else None
+        final_file_patterns = file_patterns.split(',') if file_patterns else None
+        
+        # Smart query parsing - extract filters from natural language
+        smart_query, auto_filters = parse_smart_query(query)
+        
+        # Merge auto-detected filters with manual filters (manual takes precedence)
+        final_node_types = final_node_types if final_node_types else auto_filters['node_types']
+        final_languages = final_languages if final_languages else auto_filters['languages']
+        final_file_patterns = final_file_patterns if final_file_patterns else auto_filters['file_patterns']
+        
+        # Show what was auto-detected (if anything)
+        if any(auto_filters.values()):
+            detected_parts = []
+            if auto_filters['node_types']:
+                detected_parts.append(f"types: {', '.join(auto_filters['node_types'])}")
+            if auto_filters['languages']:
+                detected_parts.append(f"languages: {', '.join(auto_filters['languages'])}")
+            if auto_filters['file_patterns']:
+                detected_parts.append(f"patterns: {', '.join(auto_filters['file_patterns'])}")
+            
+            console.print(f"[dim]🔍 Auto-detected: {', '.join(detected_parts)}[/dim]")
+        
+        # Try to use OptimizedSearchEngine, fallback to simple text search if no index
+        import os
+        from pathlib import Path
+        
+        index_path = Path(index_dir)
+        search_method_used = ""
+        
+        if not index_path.exists() or not any(index_path.iterdir()):
+            # Index doesn't exist, use fallback search
+            search_method_used = "📝 Simple Text Search (no index)"
+            console.print(f"[dim]📝 Index not found, using simple text search...[/dim]")
+            results = fallback_text_search(
+                repository_path, 
+                smart_query, 
+                final_file_patterns,
+                limit
+            )
+            search_time = 0.001  # Very fast for simple search
+            
+            if not results:
+                console.print(f"No results found for: [yellow]{query}[/yellow]")
+                return
+        else:
+            # Index exists, use OptimizedSearchEngine
+            try:
+                search_method_used = "🔍 Indexed Code Search (OptimizedSearchEngine)"
+                engine = OptimizedSearchEngine(repository_path, index_dir)
+                
+                # Create search query
+                search_query = SearchQuery(
+                    text=smart_query,
+                    search_type=SearchType(search_type),
+                    node_types=final_node_types,
+                    languages=final_languages,
+                    file_patterns=final_file_patterns,
+                    limit=limit,
+                    min_score=min_score
+                )
+                
+                start_time = time.time()
+                results = engine.search(search_query)
+                search_time = time.time() - start_time
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+                
+            except Exception as e:
+                # Fallback to simple text search if index doesn't exist or other error
+                search_method_used = "📝 Simple Text Search (engine failed)"
+                console.print(f"[dim]📝 Search engine failed, using simple text search...[/dim]")
+                console.print(f"[dim]Debug: {str(e)}[/dim]")
+                results = fallback_text_search(
+                    repository_path, 
+                    smart_query, 
+                    final_file_patterns,
+                    limit
+                )
+                search_time = 0.001  # Very fast for simple search
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+        
+        if json_output:
+            output = {
+                "query": query,
+                "search_method": search_method_used,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": [result.to_dict() for result in results]
+            }
+            print(json.dumps(output, indent=2))
+        elif yaml_output:
+            import yaml
+            output = {
+                "query": query,
+                "search_method": search_method_used,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": [result.to_dict() for result in results]
+            }
+            if explain:
+                output["explanation"] = f"Found {len(results)} matches for '{query}' using indexed search"
+            print(yaml.dump(output, default_flow_style=False))
+        else:
+            console.print(f"Results for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: {search_method_used}[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                # Check if this is a fallback search result or a normal search result
+                if hasattr(result, 'file_path') and hasattr(result, 'line_number'):
+                    # Fallback text search result
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{result.file_path}[/bold]")
+                    console.print(f"     📄 Line {result.line_number}")
+                    console.print(f"     📝 {result.line_content[:100]}{'...' if len(result.line_content) > 100 else ''}")
+                    console.print()
+                else:
+                    # Normal search result
+                    node = result.node
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
+                    console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
+                    console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
+                    
+                    if explain and result.explanation:
+                        console.print(f"     💡 {result.explanation}")
+                    
+                    if result.matched_terms:
+                        console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
+                    
+                    if node.docstring:
+                        doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
+                        console.print(f"     📖 Doc: {doc_preview}")
+                    
+                    console.print()
+        
+    except Exception as e:
+        console.print(f"❌ [red]Search failed: {e}[/red]")
+        raise typer.Exit(1)
 
 
 class TreeRenderer:
