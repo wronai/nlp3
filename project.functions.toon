@@ -1,0 +1,276 @@
+project: nlp2tree
+generated: "2026-01-25T14:12:40.748877"
+modules[21]{path,lang,items}:
+  src/api_tester.py,python,27
+  src/__init__.py,python,0
+  src/validators.py,python,22
+  src/tree_adapter.py,python,24
+  tests/__init__.py,python,0
+  tests/test_nlp2tree.py,python,14
+  tests/test_validators.py,python,25
+  tests/test_api_tester.py,python,17
+  tests/test_tree_adapter.py,python,18
+  mocks/websocket/server.py,python,4
+  mocks/rest/server.js,javascript,1
+  mocks/graphql/server.js,javascript,0
+  mocks/soap/server.py,python,6
+  src/nlp2tree/cli.py,python,7
+  src/nlp2tree/__init__.py,python,0
+  src/nlp2tree/core.py,python,23
+  src/nlp2tree/nlp.py,python,8
+  src/nlp2tree/adapters/__init__.py,python,0
+  src/nlp2tree/adapters/filesystem_fixed.py,python,7
+  src/nlp2tree/adapters/json_adapter.py,python,8
+  src/nlp2tree/adapters/filesystem.py,python,7
+
+function_details:
+  src/api_tester.py:
+    functions[27]{name,kind,sig,loc,async,lines,cc,does}:
+      quick_test_rest,function,"(url:str, expected_status:int=200) -> TestResult",827-835,true,9,1,Quick REST endpoint test
+      quick_test_graphql,function,"(url:str, query:str) -> TestResult",838-846,true,9,1,Quick GraphQL query test
+      main,function,() -> None,853-927,false,75,1,CLI entry point
+      TestSuiteResult.success_rate,method,() -> float,122-125,false,4,2,success rate
+      ResponseValidator.__init__,method,() -> None,135-136,false,2,1,creates
+      ResponseValidator.register_validator,method,"(name:str, func:Callable) -> None",138-140,false,3,1,Register a custom validator function
+      ResponseValidator.validate,method,"(data:Any, rules:List[ValidationRule]) -> List[Dict[str, Any]]",142-154,false,13,2,Validate data against rules
+      ResponseValidator._validate_rule,method,"(data:Any, rule:ValidationRule) -> Dict[str, Any]",156-232,false,77,17,Validate single rule
+      ResponseValidator._extract_value,method,"(data:Any, path:str) -> Any",234-261,false,28,10,Extract value from data using dot notation or JSONPath
+      ResponseValidator._check_type,method,"(value:Any, type_name:str) -> bool",263-286,false,24,2,Check value type
+      BaseAPIAdapter.__init__,method,"(base_url:str, timeout:float=30.0) -> None",296-299,false,4,1,creates
+      BaseAPIAdapter.execute,method,"(endpoint:APIEndpoint) -> TestResult",302-304,true,3,1,Execute API call and return result
+      RESTAdapter.execute,method,"(endpoint:APIEndpoint) -> TestResult",310-387,true,78,11,starts
+      GraphQLAdapter.execute,method,"(endpoint:APIEndpoint) -> TestResult",393-454,true,62,9,starts
+      WebSocketAdapter.execute,method,"(endpoint:APIEndpoint) -> TestResult",460-518,true,59,7,starts
+      FileAdapter.execute,method,"(endpoint:APIEndpoint) -> TestResult",524-588,true,65,9,starts
+      APITester.__init__,method,"(config_path:Optional[Path]=None) -> None",598-604,false,7,2,creates
+      APITester.register_adapter,method,"(api_type:APIType, adapter:BaseAPIAdapter) -> None",606-608,false,3,1,Register an API adapter
+      APITester.add_endpoint,method,"(endpoint:APIEndpoint, api_type:APIType=APIType.REST) -> None",610-613,false,4,1,Add endpoint to test
+      APITester.load_config,method,"(config_path:Path) -> None",615-633,false,19,3,Load test configuration from file
+      APITester._create_adapter,method,"(api_type:APIType, base_url:str) -> BaseAPIAdapter",635-645,false,11,1,Create appropriate adapter for API type
+      APITester.run_tests,method,"(tags:Optional[List[str]]=None, parallel:bool=True) -> TestSuiteResult",647-692,true,46,16,Run all configured tests
+      APITester._run_single_test,method,"(endpoint:APIEndpoint) -> TestResult",694-709,true,16,2,Run single endpoint test
+      APITester.print_results,method,"(suite_result:TestSuiteResult) -> None",711-748,false,38,4,Print test results in a nice table
+      APITester.export_results,method,"(suite_result:TestSuiteResult, output_path:Path, format:str='json') -> None",750-766,false,17,3,Export results to file
+      APITester._export_html,method,"(suite_result:TestSuiteResult, output_path:Path) -> None",768-809,false,42,2,Export results as HTML report
+      APITester._result_to_row,method,"(result:TestResult) -> str",811-820,false,10,3,result to row
+  src/validators.py:
+    functions[22]{name,kind,sig,loc,async,lines,cc,does}:
+      create_schema_validator,function,"(schema:Dict[str,Any]) -> SchemaValidator",263-265,false,3,1,Create schema validator from dict
+      create_composite_validator,function,() -> CompositeValidator,268-270,false,3,1,Create composite validator with defaults
+      load_schema_from_file,function,"(path:str) -> Dict[str, Any]",273-276,false,4,1,Load JSON schema from file
+      SchemaValidator.__init__,method,"(schema:Dict[str,Any]) -> None",22-26,false,5,2,creates
+      SchemaValidator.validate,method,"(data:Any) -> Tuple[bool, List[str]]",28-37,false,10,4,"Validate data against schema, returns (is_valid, errors)"
+      SchemaValidator.is_valid,method,"(data:Any) -> bool",39-41,false,3,1,Quick check if data is valid
+      CustomValidators.is_email,method,"(value:Any) -> Tuple[bool, str]",48-55,false,8,3,Validate email format
+      CustomValidators.is_url,method,"(value:Any) -> Tuple[bool, str]",58-65,false,8,3,Validate URL format
+      CustomValidators.is_uuid,method,"(value:Any) -> Tuple[bool, str]",68-75,false,8,3,Validate UUID format
+      CustomValidators.is_iso_datetime,method,"(value:Any) -> Tuple[bool, str]",78-86,false,9,3,Validate ISO 8601 datetime format
+      CustomValidators.is_phone,method,"(value:Any) -> Tuple[bool, str]",89-97,false,9,3,Validate phone number format (basic)
+      CustomValidators.is_positive,method,"(value:Any) -> Tuple[bool, str]",100-106,false,7,3,Validate positive number
+      CustomValidators.is_non_negative,method,"(value:Any) -> Tuple[bool, str]",109-115,false,7,3,Validate non-negative number
+      CustomValidators.is_in_range,method,"(min_val:float, max_val:float) -> Callable[[Any], Tuple[bool, str]]",118-126,false,9,1,Create range validator
+      CustomValidators.is_one_of,method,"(allowed:List[Any]) -> Callable[[Any], Tuple[bool, str]]",129-135,false,7,1,Create enum validator
+      CustomValidators.matches_pattern,method,"(pattern:str) -> Callable[[Any], Tuple[bool, str]]",138-147,false,10,1,Create regex pattern validator
+      CustomValidators.has_length,method,"(min_len:int=0, max_len:Optional[int]=None) -> Callable[[Any], Tuple[bool, str]]",150-161,false,12,1,Create length validator
+      CompositeValidator.__init__,method,() -> None,167-169,false,3,1,creates
+      CompositeValidator._register_defaults,method,() -> None,171-179,false,9,1,Register default validators
+      CompositeValidator.register,method,"(name:str, validator:Callable[Any,Tuple[bool,str]]) -> None",181-183,false,3,1,Register custom validator
+      CompositeValidator.validate,method,"(value:Any, validator_name:str) -> Tuple[bool, str]",185-189,false,5,2,Run named validator
+      CompositeValidator.validate_all,method,"(value:Any, validator_names:List[str]) -> Tuple[bool, List[str]]",191-202,false,12,3,"Run multiple validators, return all errors"
+  src/tree_adapter.py:
+    functions[24]{name,kind,sig,loc,async,lines,cc,does}:
+      TreeNode.children,method,"() -> Iterator['TreeNode']",37-39,false,3,1,Iterate over children
+      TreeNode.parent,method,"() -> Optional['TreeNode']",41-43,false,3,1,Get parent node
+      TreeNode.add_child,method,"(child:TreeNode) -> None",45-48,false,4,1,Add child node
+      TreeNode.find,method,"(predicate) -> List['TreeNode']",50-57,false,8,3,Find nodes matching predicate
+      TreeNode.to_dict,method,"() -> Dict[str, Any]",59-68,false,10,2,Convert to dictionary
+      TreeNode.__repr__,method,() -> str,70-71,false,2,1,repr
+      TreeBuilder.from_json,method,"(data:Any, root_name:str='root') -> TreeNode",78-80,false,3,1,Build tree from JSON/dict data
+      TreeBuilder._build_node,method,"(data:Any, name:str, path:str) -> TreeNode",83-119,false,37,5,Recursively build tree nodes
+      TreeBuilder.from_openapi,method,"(spec:Dict[str,Any]) -> TreeNode",122-182,false,61,6,Build tree from OpenAPI specification
+      TreeNavigator.__init__,method,"(root:TreeNode) -> None",188-189,false,2,1,creates
+      TreeNavigator.find_by_path,method,"(path:str) -> Optional[TreeNode]",191-206,false,16,6,Find node by exact path
+      TreeNavigator.find_by_name,method,"(name:str) -> List[TreeNode]",208-210,false,3,1,Find all nodes with given name
+      TreeNavigator.find_by_type,method,"(node_type:NodeType) -> List[TreeNode]",212-214,false,3,1,Find all nodes of given type
+      TreeNavigator.find_by_value,method,"(value:Any) -> List[TreeNode]",216-218,false,3,1,Find leaf nodes with given value
+      TreeNavigator.find_by_metadata,method,"(key:str, value:Any) -> List[TreeNode]",220-222,false,3,1,Find nodes with specific metadata
+      TreeNavigator.search,method,"(query:str) -> List[TreeNode]",224-227,false,4,1,Search nodes by name pattern (case-insensitive)
+      TreeNavigator.get_leaves,method,"() -> List[TreeNode]",229-231,false,3,1,Get all leaf nodes
+      TreeNavigator.get_branches,method,"() -> List[TreeNode]",233-237,false,5,1,Get all branch nodes
+      TreeNavigator._parse_path,method,"(path:str) -> List[str]",239-266,false,28,8,Parse path string into parts
+      APITreeAdapter.__init__,method,() -> None,272-273,false,2,1,creates
+      APITreeAdapter.add_response,method,"(name:str, data:Any) -> TreeNavigator",275-279,false,5,1,Add API response and return navigator
+      APITreeAdapter.add_openapi,method,"(name:str, spec:Dict[str,Any]) -> TreeNavigator",281-285,false,5,1,Add OpenAPI spec and return navigator
+      APITreeAdapter.get_navigator,method,"(name:str) -> Optional[TreeNavigator]",287-292,false,6,2,Get navigator for named tree
+      APITreeAdapter.list_trees,method,"() -> List[str]",294-296,false,3,1,List all stored trees
+  tests/test_nlp2tree.py:
+    functions[14]{name,kind,sig,loc,async,lines,cc,does}:
+      TestNLPEngine.test_parse_find_intent,method,() -> None,17-32,false,16,2,Test parsing find intent
+      TestNLPEngine.test_parse_size_predicate,method,() -> None,34-49,false,16,4,Test parsing size predicates
+      TestNLPEngine.test_parse_name_predicate,method,() -> None,51-65,false,15,4,Test parsing name predicates
+      TestNLPEngine.test_parse_extension_predicate,method,() -> None,67-81,false,15,4,Test parsing extension predicates
+      TestFilesystemAdapter.temp_dir,method,() -> None,88-103,false,16,1,Create temporary directory with test files
+      TestFilesystemAdapter.test_adapter_supports_path,method,(temp_dir) -> None,105-112,false,8,1,Test adapter supports filesystem paths
+      TestFilesystemAdapter.test_build_tree_from_directory,method,(temp_dir) -> None,115-131,true,17,2,Test building tree from directory
+      TestFilesystemAdapter.test_build_tree_from_file,method,(temp_dir) -> None,134-145,true,12,1,Test building tree from file
+      TestJsonAdapter.test_adapter_supports_json_data,method,() -> None,151-166,false,16,1,Test adapter supports JSON data
+      TestJsonAdapter.test_build_tree_from_dict,method,() -> None,169-189,true,21,2,Test building tree from dictionary
+      TestJsonAdapter.test_build_tree_from_list,method,() -> None,192-207,true,16,1,Test building tree from list
+      TestTreeNavigator.navigator,method,() -> None,214-219,false,6,1,Create navigator with adapters
+      TestTreeNavigator.test_query_filesystem,method,"(navigator, temp_dir) -> None",222-227,true,6,1,Test querying filesystem
+      TestTreeNavigator.test_query_json,method,(navigator) -> None,230-237,true,8,1,Test querying JSON data
+  tests/test_validators.py:
+    functions[25]{name,kind,sig,loc,async,lines,cc,does}:
+      TestCustomValidators.test_is_email_valid,method,() -> None,16-18,false,3,1,checks is email valid
+      TestCustomValidators.test_is_email_invalid,method,() -> None,20-22,false,3,1,checks is email invalid
+      TestCustomValidators.test_is_email_not_string,method,() -> None,24-26,false,3,1,checks is email not string
+      TestCustomValidators.test_is_url_valid,method,() -> None,28-30,false,3,1,checks is url valid
+      TestCustomValidators.test_is_url_invalid,method,() -> None,32-34,false,3,1,checks is url invalid
+      TestCustomValidators.test_is_uuid_valid,method,() -> None,36-38,false,3,1,checks is uuid valid
+      TestCustomValidators.test_is_uuid_invalid,method,() -> None,40-42,false,3,1,checks is uuid invalid
+      TestCustomValidators.test_is_iso_datetime_valid,method,() -> None,44-46,false,3,1,checks is iso datetime valid
+      TestCustomValidators.test_is_iso_datetime_invalid,method,() -> None,48-50,false,3,1,checks is iso datetime invalid
+      TestCustomValidators.test_is_phone_valid,method,() -> None,52-54,false,3,1,checks is phone valid
+      TestCustomValidators.test_is_phone_invalid,method,() -> None,56-58,false,3,1,checks is phone invalid
+      TestCustomValidators.test_is_positive_valid,method,() -> None,60-62,false,3,1,checks is positive valid
+      TestCustomValidators.test_is_positive_invalid,method,() -> None,64-66,false,3,1,checks is positive invalid
+      TestCustomValidators.test_is_positive_zero,method,() -> None,68-70,false,3,1,checks is positive zero
+      TestCustomValidators.test_is_non_negative_valid,method,() -> None,72-74,false,3,1,checks is non negative valid
+      TestCustomValidators.test_is_in_range,method,() -> None,76-83,false,8,1,checks is in range
+      TestCustomValidators.test_is_one_of,method,() -> None,85-92,false,8,1,checks is one of
+      TestCustomValidators.test_matches_pattern,method,() -> None,94-101,false,8,1,checks matches pattern
+      TestCustomValidators.test_has_length,method,() -> None,103-113,false,11,1,checks has length
+      TestCompositeValidator.test_create_with_defaults,method,() -> None,119-123,false,5,1,checks create with defaults
+      TestCompositeValidator.test_validate_known_validator,method,() -> None,125-128,false,4,1,checks validate known validator
+      TestCompositeValidator.test_validate_unknown_validator,method,() -> None,130-134,false,5,1,checks validate unknown validator
+      TestCompositeValidator.test_register_custom,method,() -> None,136-148,false,13,1,checks register custom
+      TestCompositeValidator.test_validate_all_pass,method,() -> None,150-157,false,8,1,checks validate all pass
+      TestCompositeValidator.test_validate_all_fail,method,() -> None,159-166,false,8,1,checks validate all fail
+  tests/test_api_tester.py:
+    functions[17]{name,kind,sig,loc,async,lines,cc,does}:
+      test_rest_adapter_real,function,() -> None,169-178,true,10,1,Integration test for REST adapter (requires running service)
+      test_full_test_suite,function,() -> None,183-189,true,7,1,Integration test for full test suite
+      TestResponseValidator.test_validate_simple_path,method,() -> None,21-28,false,8,1,checks validate simple path
+      TestResponseValidator.test_validate_nested_path,method,() -> None,30-37,false,8,1,checks validate nested path
+      TestResponseValidator.test_validate_array_index,method,() -> None,39-46,false,8,1,checks validate array index
+      TestResponseValidator.test_validate_type_check,method,() -> None,48-56,false,9,2,checks validate type check
+      TestResponseValidator.test_validate_type_mismatch,method,() -> None,58-65,false,8,1,checks validate type mismatch
+      TestResponseValidator.test_validate_required_missing,method,() -> None,67-74,false,8,1,checks validate required missing
+      TestResponseValidator.test_validate_optional_missing,method,() -> None,76-83,false,8,1,checks validate optional missing
+      TestResponseValidator.test_validate_pattern,method,() -> None,85-96,false,12,1,checks validate pattern
+      TestResponseValidator.test_validate_min_length,method,() -> None,98-105,false,8,1,checks validate min length
+      TestResponseValidator.test_validate_max_length,method,() -> None,107-114,false,8,1,checks validate max length
+      TestAPIEndpoint.test_endpoint_defaults,method,() -> None,120-124,false,5,1,checks endpoint defaults
+      TestAPIEndpoint.test_endpoint_with_validations,method,() -> None,126-134,false,9,1,checks endpoint with validations
+      TestAPITester.test_register_adapter,method,() -> None,140-144,false,5,1,checks register adapter
+      TestAPITester.test_add_endpoint,method,() -> None,146-150,false,5,1,checks add endpoint
+      TestValidationStatus.test_status_values,method,() -> None,156-160,false,5,1,checks status values
+  tests/test_tree_adapter.py:
+    functions[18]{name,kind,sig,loc,async,lines,cc,does}:
+      TestTreeNode.test_create_leaf_node,method,() -> None,18-27,false,10,1,checks create leaf node
+      TestTreeNode.test_add_child,method,() -> None,29-35,false,7,1,checks add child
+      TestTreeNode.test_find_in_tree,method,() -> None,37-46,false,10,1,checks find in tree
+      TestTreeNode.test_to_dict,method,() -> None,48-58,false,11,1,checks to dict
+      TestTreeBuilder.test_build_from_simple_dict,method,() -> None,64-70,false,7,1,checks build from simple dict
+      TestTreeBuilder.test_build_from_nested_dict,method,() -> None,72-85,false,14,1,checks build from nested dict
+      TestTreeBuilder.test_build_from_array,method,() -> None,87-94,false,8,1,checks build from array
+      TestTreeBuilder.test_build_from_complex_structure,method,() -> None,96-113,false,18,1,checks build from complex structure
+      TestTreeNavigator.sample_tree,method,() -> None,120-131,false,12,1,sample tree
+      TestTreeNavigator.test_find_by_name,method,(sample_tree) -> None,133-138,false,6,2,checks find by name
+      TestTreeNavigator.test_find_by_type,method,(sample_tree) -> None,140-143,false,4,1,checks find by type
+      TestTreeNavigator.test_find_by_value,method,(sample_tree) -> None,145-147,false,3,1,checks find by value
+      TestTreeNavigator.test_search,method,(sample_tree) -> None,149-151,false,3,1,checks search
+      TestTreeNavigator.test_get_leaves,method,(sample_tree) -> None,153-155,false,3,1,checks get leaves
+      TestTreeNavigator.test_get_branches,method,(sample_tree) -> None,157-159,false,3,1,checks get branches
+      TestAPITreeAdapter.test_add_response,method,() -> None,165-171,false,7,1,checks add response
+      TestAPITreeAdapter.test_get_navigator,method,() -> None,173-181,false,9,1,checks get navigator
+      TestAPITreeAdapter.test_multiple_responses,method,() -> None,183-188,false,6,1,checks multiple responses
+  mocks/websocket/server.py:
+    functions[4]{name,kind,sig,loc,async,lines,cc,does}:
+      handle_message,function,"(websocket, message:str) -> None",22-139,true,118,16,Handle incoming message
+      handler,function,(websocket) -> None,142-166,true,25,4,Handle WebSocket connection
+      periodic_heartbeat,function,() -> None,169-182,true,14,5,Send periodic heartbeat to all clients
+      main,function,() -> None,185-194,true,10,1,Start WebSocket server
+  mocks/rest/server.js:
+    functions[1]{name,kind,sig,loc,async,lines,cc,does}:
+      delay,function,(ms) -> None,12-12,false,1,1,delay
+  mocks/soap/server.py:
+    functions[6]{name,kind,sig,loc,async,lines,cc,does}:
+      health,function,() -> None,116-117,false,2,1,health
+      wsdl,function,() -> None,121-122,false,2,1,wsdl
+      soap_endpoint,function,() -> None,126-164,false,39,7,Handle SOAP requests
+      create_get_user_response,function,(user) -> None,167-178,false,12,1,creates get user response
+      create_list_users_response,function,() -> None,181-198,false,18,2,creates list users response
+      create_soap_fault,function,(message) -> None,201-210,false,10,1,creates soap fault
+  src/nlp2tree/cli.py:
+    functions[7]{name,kind,sig,loc,async,lines,cc,does}:
+      create_navigator,function,() -> TreeNavigator,94-100,false,7,1,Create and configure TreeNavigator with adapters
+      query,function,"(query_text:str=typer.Argument(..., help='Natural language query'), source:str=typer.Argument(..., help='Data source (path, URL, etc.)'), format_output:str=typer.Option('table', '--format', '-f', help='Output format (table, tree, json)'), preload:bool=typer.Option(False, '--preload', help='Preload all children')) -> None",104-163,false,60,1,Execute natural language query on data source
+      explore,function,"(source:str=typer.Argument(..., help='Data source to explore'), depth:int=typer.Option(3, '--depth', '-d', help='Maximum depth to show'), format_output:str=typer.Option('tree', '--format', '-f', help='Output format (tree, table)')) -> None",167-217,false,51,1,Explore data source structure
+      parse,function,"(query_text:str=typer.Argument(..., help='Natural language query to parse')) -> None",221-247,false,27,6,Parse and analyze natural language query
+      main,function,() -> None,250-252,false,3,1,Main CLI entry point
+      TreeRenderer.render_table,method,"(nodes:list[TreeNode], title:str='Results') -> None",24-59,false,36,7,Render results as a table
+      TreeRenderer.render_tree,method,"(root_node:TreeNode, title:str='Tree Structure') -> None",62-91,false,30,1,Render tree structure
+  src/nlp2tree/core.py:
+    functions[23]{name,kind,sig,loc,async,lines,cc,does}:
+      TreeNode.name,method,() -> str,30-32,false,3,1,Node name
+      TreeNode.path,method,() -> str,35-37,false,3,1,Full path from root
+      TreeNode.node_type,method,() -> NodeType,40-42,false,3,1,BRANCH or LEAF
+      TreeNode.metadata,method,() -> NodeMetadata,45-47,false,3,1,Node metadata
+      TreeNode.children,method,"() -> Iterator['TreeNode']",49-51,false,3,1,Get child nodes
+      TreeNode.parent,method,"() -> Optional['TreeNode']",53-55,false,3,1,Get parent node
+      TreeNode.value,method,() -> Any,57-59,false,3,1,Get value for leaf nodes
+      BaseTreeNode.__init__,method,"(name:str, path:str, node_type:NodeType, metadata:Optional[NodeMetadata]=None) -> None",65-72,false,8,2,creates
+      BaseTreeNode.name,method,() -> str,75-76,false,2,1,name
+      BaseTreeNode.path,method,() -> str,79-80,false,2,1,path
+      BaseTreeNode.node_type,method,() -> NodeType,83-84,false,2,1,node type
+      BaseTreeNode.metadata,method,() -> NodeMetadata,87-88,false,2,1,metadata
+      BaseTreeNode.children,method,"() -> Iterator['TreeNode']",90-91,false,2,1,children
+      BaseTreeNode.parent,method,"() -> Optional['TreeNode']",93-94,false,2,1,parent
+      BaseTreeNode.add_child,method,"(child:BaseTreeNode) -> None",96-99,false,4,1,Add child node
+      BaseTreeNode.value,method,() -> Any,102-104,false,3,1,Get value for leaf nodes
+      TreeAdapter.build_tree,method,"(source:Any) -> TreeNode",111-113,true,3,1,Build tree from data source
+      TreeAdapter.supports,method,"(source:Any) -> bool",116-118,false,3,1,Check if adapter supports this source type
+      TreeNavigator.__init__,method,() -> None,124-125,false,2,1,creates
+      TreeNavigator.register_adapter,method,"(adapter:TreeAdapter) -> None",127-129,false,3,1,Register a new adapter
+      TreeNavigator.query,method,"(query_text:str, source:Any) -> List[TreeNode]",131-142,true,12,2,Execute natural language query on data source
+      TreeNavigator._find_adapter,method,"(source:Any) -> Optional[TreeAdapter]",144-149,false,6,3,Find adapter that supports the source
+      TreeNavigator._process_query,method,"(query_text:str, tree:TreeNode) -> List[TreeNode]",151-154,false,4,1,Process natural language query (placeholder)
+  src/nlp2tree/nlp.py:
+    functions[8]{name,kind,sig,loc,async,lines,cc,does}:
+      Intent.__post_init__,method,() -> None,37-39,false,3,2,creates init
+      NLPEngine.__init__,method,() -> None,63-117,false,55,1,creates
+      NLPEngine.parse_query,method,"(query:str) -> QueryParse",119-135,false,17,1,Parse natural language query
+      NLPEngine._tokenize,method,"(text:str) -> List[str]",137-143,false,7,3,Simple tokenization
+      NLPEngine._extract_intent,method,"(query:str) -> Intent",145-168,false,24,6,Extract navigation intent
+      NLPEngine._extract_predicates,method,"(query:str) -> List[Predicate]",170-183,false,14,5,Extract predicates from query
+      NLPEngine._parse_predicate_match,method,"(pred_type:PredicateType, match:Any, original_query:str) -> Optional[Predicate]",185-231,false,47,22,Parse individual predicate match
+      NLPEngine._extract_entities,method,"(query:str) -> Dict[str, Any]",233-252,false,20,5,Extract named entities
+  src/nlp2tree/adapters/filesystem_fixed.py:
+    functions[7]{name,kind,sig,loc,async,lines,cc,does}:
+      FilesystemNode.__init__,method,(path) -> None,16-49,false,34,7,creates
+      FilesystemNode._guess_mime_type,method,(path) -> None,51-74,false,24,1,Simple MIME type guess based on extension
+      FilesystemNode.children,method,() -> None,76-80,false,5,3,Get child nodes with lazy loading
+      FilesystemNode._load_children,method,() -> None,82-95,false,14,5,Load children from filesystem
+      FilesystemNode.value,method,() -> None,97-105,false,9,3,Get value for leaf nodes (file content)
+      FilesystemAdapter.supports,method,(source) -> None,111-116,false,6,4,Check if source is a filesystem path
+      FilesystemAdapter.build_tree,method,(source) -> None,118-137,true,20,6,Build tree from filesystem path
+  src/nlp2tree/adapters/json_adapter.py:
+    functions[8]{name,kind,sig,loc,async,lines,cc,does}:
+      JsonNode.__init__,method,"(key:str, value:Any, parent_path:str='') -> None",14-54,false,41,9,creates
+      JsonNode._load_children,method,() -> None,56-65,false,10,5,Load children from JSON structure
+      JsonNode.value,method,() -> Any,67-69,false,3,2,Get value for leaf nodes
+      JsonAdapter.supports,method,"(source:Any) -> bool",75-96,false,22,8,Check if source is JSON/YAML data
+      JsonAdapter.build_tree,method,"(source:Any) -> TreeNode",98-104,true,7,1,Build tree from JSON/YAML source
+      JsonAdapter._parse_source,method,"(source:Any) -> Any",106-130,true,25,7,Parse source into Python data structure
+      YamlAdapter.supports,method,"(source:Any) -> bool",136-152,false,17,7,Check if source is YAML data
+      YamlAdapter._parse_source,method,"(source:Any) -> Any",154-170,true,17,5,Parse YAML source
+  src/nlp2tree/adapters/filesystem.py:
+    functions[7]{name,kind,sig,loc,async,lines,cc,does}:
+      FilesystemNode.__init__,method,(path) -> None,16-48,false,33,7,creates
+      FilesystemNode._guess_mime_type,method,(path) -> None,50-73,false,24,1,Simple MIME type guess based on extension
+      FilesystemNode.children,method,() -> None,75-79,false,5,3,Get child nodes with lazy loading
+      FilesystemNode._load_children,method,() -> None,81-94,false,14,5,Load children from filesystem
+      FilesystemNode.value,method,() -> None,96-104,false,9,3,Get value for leaf nodes (file content)
+      FilesystemAdapter.supports,method,(source) -> None,110-115,false,6,4,Check if source is a filesystem path
+      FilesystemAdapter.build_tree,method,(source) -> None,117-136,true,20,6,Build tree from filesystem path
