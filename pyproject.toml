@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nlp3"
-version = "1.0.0"
+version = "1.0.2"
 description = "Universal Context Navigator - Navigate any data structure using natural language"
 readme = "README.md"
 license = {text = "Apache 2.0"}
@@ -15,7 +15,7 @@ keywords = ["nlp", "navigation", "tree", "filesystem", "html", "api", "json", "y
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache 2.0 License",
+    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -31,6 +31,8 @@ dependencies = [
     "aiohttp>=3.9.0",
     "pyyaml>=6.0",
     "lxml>=4.9.0",
+    "tree-sitter>=0.20.0",
+    "sentence-transformers>=2.2.0",
 ]
 
 [project.optional-dependencies]
@@ -46,6 +48,15 @@ all = [
     "xmltodict>=0.13.0",
     "redis>=5.0.0",
     "prometheus-client>=0.19.0",
+    "tree-sitter-python>=0.20.0",
+    "tree-sitter-javascript>=0.20.0",
+    "tree-sitter-typescript>=0.20.0",
+    "tree-sitter-go>=0.20.0",
+    "tree-sitter-java>=0.20.0",
+    "tree-sitter-rust>=0.20.0",
+    "tree-sitter-cpp>=0.20.0",
+    "faiss-cpu>=1.7.0",
+    "hnswlib>=0.7.0",
 ]
 dev = [
     "pytest>=7.4.0",
