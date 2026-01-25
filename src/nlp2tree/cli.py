@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .core import TreeNavigator, TreeNode, NodeType
 from .nlp import NLPEngine
-from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter
+from .adapters import FilesystemAdapter, JsonAdapter, YamlAdapter, HtmlAdapter
 
 
 app = typer.Typer(help="NLP2Tree - Universal Tree Context Navigator")
@@ -94,9 +94,11 @@ class TreeRenderer:
 def create_navigator() -> TreeNavigator:
     """Create and configure TreeNavigator with adapters"""
     navigator = TreeNavigator()
-    navigator.register_adapter(FilesystemAdapter())
+    # HTML adapter should be registered before filesystem for HTML files
+    navigator.register_adapter(HtmlAdapter())
     navigator.register_adapter(JsonAdapter())
     navigator.register_adapter(YamlAdapter())
+    navigator.register_adapter(FilesystemAdapter())  # Most generic, last
     return navigator
 
 

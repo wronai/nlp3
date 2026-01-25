@@ -37,9 +37,12 @@ class FilesystemNode(BaseTreeNode):
             if self._path.is_file():
                 metadata.mime_type = self._guess_mime_type(self._path)
         
+        # Store both Path object and string path
+        self._path_obj = self._path  # Keep Path object for operations
+        
         super().__init__(
             name=self._path.name,
-            path=str(self._path),
+            path=str(self._path),  # BaseTreeNode needs string
             node_type=node_type,
             metadata=metadata
         )
@@ -74,17 +77,17 @@ class FilesystemNode(BaseTreeNode):
     
     def children(self):
         """Get child nodes with lazy loading"""
-        if not self._children_loaded and self._path.is_dir():
+        if not self._children_loaded and self._path_obj.is_dir():
             self._load_children()
         return super().children()
     
     def _load_children(self):
         """Load children from filesystem"""
-        if self._children_loaded or not self._path.is_dir():
+        if self._children_loaded or not self._path_obj.is_dir():
             return
         
         try:
-            for child_path in sorted(self._path.iterdir()):
+            for child_path in sorted(self._path_obj.iterdir()):
                 child_node = FilesystemNode(child_path)
                 self.add_child(child_node)
         except (PermissionError, OSError):
@@ -95,9 +98,12 @@ class FilesystemNode(BaseTreeNode):
     
     def value(self):
         """Get value for leaf nodes (file content)"""
-        if self._path.is_file():
+        if self._path_obj.is_file():
+            # Check if this is an HTML file - delegate to HTML adapter
+            if self._path_obj.suffix.lower() in ['.html', '.htm']:
+                return None  # HTML files should use HTML adapter
             try:
-                return self._path.read_text(encoding='utf-8')
+                return self._path_obj.read_text(encoding='utf-8')
             except (UnicodeDecodeError, PermissionError, OSError):
                 # For binary files or unreadable files, return None
                 return None

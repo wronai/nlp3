@@ -17,6 +17,115 @@ docker-compose run api-tester run --all
 docker-compose run api-tester run --tags smoke
 ```
 
+## 🌳 NLP2Tree - Nawigacja po drzewach w języku naturalnym
+
+NLP2Tree to komponent do nawigacji po strukturach drzewiastych przy użyciu języka naturalnego. Możesz eksplorować system plików, JSON, YAML i inne struktury danych używając polskich lub angielskich komend.
+
+### 📋 Instalacja
+
+```bash
+# Instalacja w trybie development
+pip install -e .
+
+# Lub z dependencies deweloperskimi
+pip install -e ".[dev]"
+```
+
+### 🚀 Komendy NLP2Tree
+
+#### Podstawowe komendy
+
+```bash
+# Zapytanie w języku naturalnym
+nlp2tree query "znajdź wszystkie pliki Python większe niż 1MB" /home/user/projects
+
+# Eksploracja struktury
+nlp2tree explore /home/user/projects --depth 2 --format tree
+
+# Analiza zapytania NLP
+nlp2tree parse "pokaż pliki zmodyfikowane w ostatnim tygodniu"
+```
+
+#### Przykłady użycia
+
+**System plików:**
+```bash
+# Znajdź pliki po rozszerzeniu
+nlp2tree query "znajdź wszystkie pliki .py" ./src
+
+# Filtrowanie po rozmiarze
+nlp2tree query "pliki większe niż 10KB" ./docs
+
+# Po dacie modyfikacji
+nlp2tree query "pliki zmodyfikowane w ostatnim tygodniu" ./src
+
+# Rekurencyjne wyszukiwanie
+nlp2tree query "znajdź wszystkie README w podkatalogach" . --preload
+```
+
+**Struktury JSON/YAML:**
+```bash
+# JSON jako string
+nlp2tree query "pokaż użytkowników z Warszawy" '{"users": [{"name": "Jan", "city": "Warszawa"}]}'
+
+# Plik JSON
+nlp2tree query "konfiguracja bazy danych" ./config/database.json
+
+# Plik YAML
+nlp2tree query "ustawienia serwera" ./docker-compose.yml
+```
+
+**Formaty wyjściowe:**
+```bash
+# Tabela (domyślnie)
+nlp2tree query "pliki .py" ./src --format table
+
+# Drzewo
+nlp2tree explore ./src --format tree --depth 3
+
+# JSON
+nlp2tree query "konfiguracja" ./config.json --format json
+```
+
+#### Wszystkie opcje
+
+```bash
+# Główne komendy
+nlp2tree query <zapytanie> <źródło> [opcje]
+nlp2tree explore <źródło> [opcje]  
+nlp2tree parse <zapytanie>
+
+# Opcje query
+--format, -f    # table, tree, json (domyślnie: table)
+--preload       # Preload wszystkie dzieci (dla dużych struktur)
+
+# Opcje explore
+--depth, -d     # Maksymalna głębokość (domyślnie: 3)
+--format, -f    # tree, table (domyślnie: tree)
+
+# Pomoc
+nlp2tree --help
+nlp2tree query --help
+nlp2tree explore --help
+nlp2tree parse --help
+```
+
+#### Przykłady zaawansowane
+
+```bash
+# Łączenie zapytań
+nlp2tree query "pliki konfiguracyjne YAML lub JSON" ./config
+
+# Złożone predykaty  
+nlp2tree query "pliki Python większe niż 5KB zmodyfikowane wczoraj" ./src
+
+# Eksploracja z głębokością
+nlp2tree explore ./ --depth 4 --format table | head -20
+
+# Analiza zapytania
+nlp2tree parse "znajdź wszystkie pliki .js w folderze components zawierające 'React'"
+```
+
 ## 📋 Obsługiwane typy API
 
 | Typ | Adapter | Status |
@@ -217,7 +326,7 @@ nav.query("znajdź endpointy wymagające autoryzacji", source=openapi_spec)
 
 ## 📄 Licencja
 
-MIT License
+Apache 2.0 License
 
 ---
 

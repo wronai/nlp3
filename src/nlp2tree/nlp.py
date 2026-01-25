@@ -112,7 +112,8 @@ class NLPEngine:
             ],
             PredicateType.EXTENSION: [
                 r".*\.(\w+)(\s+)(pliki|files)",
-                r"(pliki|files)(\s+)(\w+)(\s+)?(\.|\w+)?",
+                r"(pliki|files)(\s+)(\.)(\w+)",
+                r".*\.(\w+)(\s+)?$",
             ],
         }
     
@@ -224,8 +225,14 @@ class NLPEngine:
         
         elif pred_type == PredicateType.EXTENSION:
             if len(groups) >= 1:
-                ext = groups[0] if groups[0] else groups[2] if len(groups) > 2 else None
-                if ext:
+                # Try different group positions based on pattern
+                ext = None
+                if groups[0]:  # First pattern group (.*\.(\w+))
+                    ext = groups[0]
+                elif len(groups) >= 4 and groups[3]:  # Second pattern group (pliki .(\w+))
+                    ext = groups[3]
+                
+                if ext and ext != '.' and ext not in ['pliki', 'files']:
                     return Predicate(type=pred_type, operator="=", value=f".{ext}", confidence=0.8)
         
         return None
