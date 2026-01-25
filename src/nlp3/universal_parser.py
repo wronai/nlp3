@@ -171,9 +171,11 @@ class TreeSitterParser:
         
         # Parse with tree-sitter
         try:
-            parser = self.parsers[language]
             parser = tree_sitter.Parser()
-            parser.set_language(parser)
+            language_parser = self.parsers[language]
+            
+            # Create parser with language (new API)
+            parser = tree_sitter.Parser(language_parser)
             
             tree = parser.parse(bytes(content, "utf-8"))
             
