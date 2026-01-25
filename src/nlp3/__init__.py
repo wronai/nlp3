@@ -4,7 +4,7 @@ Navigate any data structure using natural language.
 Files, APIs, Databases, Documents, and more.
 """
 
-__version__ = "1.0.4"
+__version__ = "1.0.5"
 __author__ = "WronAI"
 
 from .core import TreeNavigator, TreeNode
