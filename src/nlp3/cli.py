@@ -606,5 +606,56 @@ def cleanup(
 
 
 def main():
-    """Main CLI entry point"""
-    app()
+    """Main CLI entry point with enhanced error handling"""
+    import sys
+    
+    # Check for common search command mistakes
+    if len(sys.argv) >= 3 and sys.argv[1] == "search":
+        command = sys.argv[2]
+        if command not in ["search-command", "index", "update", "stats", "cleanup", "--help"]:
+            # User tried to use query as command
+            # Reconstruct the query from remaining arguments
+            query_parts = []
+            options = []
+            i = 2
+            while i < len(sys.argv):
+                arg = sys.argv[i]
+                if arg.startswith("--"):
+                    # This is an option, collect it and its value if present
+                    options.append(arg)
+                    if i + 1 < len(sys.argv) and not sys.argv[i + 1].startswith("--"):
+                        options.append(sys.argv[i + 1])
+                        i += 1
+                else:
+                    # This is part of the query
+                    query_parts.append(arg)
+                i += 1
+            
+            query = " ".join(query_parts)
+            
+            console.print(f"❌ [red]Unknown command: '{command}'[/red]")
+            console.print()
+            console.print("[bold]💡 Did you mean:[/bold]")
+            console.print(f"   nlp3 search search-command \"{query}\" {' '.join(options)}")
+            console.print()
+            console.print("[bold]📋 Available search commands:[/bold]")
+            console.print("   • search-command  - Search in indexed repository")
+            console.print("   • index           - Index repository for fast search")
+            console.print("   • update          - Update index for changed files")
+            console.print("   • stats           - Show repository statistics")
+            console.print("   • cleanup         - Cleanup expired cache entries")
+            console.print()
+            console.print("[bold]🔍 Example usage:[/bold]")
+            console.print(f"   nlp3 search search-command \"{query}\" --node-types function --languages python")
+            console.print()
+            console.print("💡 Use 'nlp3 search --help' for more information.")
+            raise typer.Exit(1)
+    
+    try:
+        app()
+    except SystemExit as e:
+        # Handle SystemExit from Typer to provide better error messages
+        raise e
+    except Exception as e:
+        console.print(f"❌ [red]Unexpected error: {e}[/red]")
+        raise typer.Exit(1)
