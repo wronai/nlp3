@@ -11,6 +11,7 @@ Demonstrates various WebSocket testing scenarios:
 """
 
 import asyncio
+import os
 import json
 from src.api_tester import (
     APIEndpoint,
@@ -29,7 +30,7 @@ async def example_basic_echo():
     print("Example 1: Basic Echo")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Echo Test",
@@ -63,7 +64,7 @@ async def example_ping_pong():
     print("Example 2: Ping/Pong")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Ping Test",
@@ -93,7 +94,7 @@ async def example_server_status():
     print("Example 3: Server Status")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Server Status",
@@ -124,7 +125,7 @@ async def example_subscribe():
     print("Example 4: Subscribe to Channel")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Subscribe to Channel",
@@ -157,7 +158,7 @@ async def example_publish():
     print("Example 5: Publish to Channel")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     # First subscribe
     subscribe_endpoint = APIEndpoint(
@@ -204,7 +205,7 @@ async def example_broadcast():
     print("Example 6: Broadcast Message")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Broadcast",
@@ -239,7 +240,7 @@ async def example_error_handling():
     print("Example 7: Error Handling")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     endpoint = APIEndpoint(
         name="Unknown Action",
@@ -383,7 +384,7 @@ async def example_timeout():
     print("Example 11: Connection Timeout")
     print("="*60)
     
-    adapter = WebSocketAdapter("ws://localhost:8765")
+    adapter = WebSocketAdapter(os.getenv("WEBSOCKET_URL", "ws://localhost:8765"))
     
     # This should work normally
     endpoint = APIEndpoint(

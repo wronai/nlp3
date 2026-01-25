@@ -14,12 +14,14 @@ services:
       - ./schemas:/app/schemas:ro
       - ./config:/app/config:ro
     environment:
-      - TESTER_LOG_LEVEL=INFO
-      - TESTER_OUTPUT_FORMAT=json
-      - REST_API_URL=http://rest-mock:3000
-      - GRAPHQL_API_URL=http://graphql-mock:4000
-      - JSON_SERVER_URL=http://json-server:3001
-      - SOAP_API_URL=http://soap-mock:8080
+      - TESTER_LOG_LEVEL=${TESTER_LOG_LEVEL:-INFO}
+      - TESTER_OUTPUT_FORMAT=${TESTER_OUTPUT_FORMAT:-json}
+      - REST_API_URL=${REST_API_URL}
+      - GRAPHQL_API_URL=${GRAPHQL_API_URL}
+      - JSON_SERVER_URL=${JSON_SERVER_URL}
+      - SOAP_API_URL=${SOAP_API_URL}
+      - WEBSOCKET_URL=${WEBSOCKET_URL}
+      - REDIS_URL=${REDIS_URL}
     depends_on:
       - rest-mock
       - graphql-mock
@@ -39,12 +41,12 @@ services:
       dockerfile: Dockerfile
     container_name: rest-mock
     ports:
-      - "3000:3000"
+      - "${EXTERNAL_REST_PORT:-3000}:${REST_PORT:-3000}"
     environment:
-      - PORT=3000
-      - DELAY_MS=100
+      - PORT=${REST_PORT:-3000}
+      - DELAY_MS=${REST_MOCK_DELAY_MS:-100}
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:${REST_PORT:-3000}/health"]
       interval: 10s
       timeout: 5s
       retries: 3
