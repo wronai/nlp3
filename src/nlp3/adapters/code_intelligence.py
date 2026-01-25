@@ -222,8 +222,20 @@ class CodeIntelligenceEngine:
             for element in elements:
                 for pattern, description in security_patterns:
                     if re.search(pattern, element.signature or '', re.IGNORECASE):
-                        element.docstring = f"SECURITY: {description}"
-                        results.append(element)
+                        # Create a new element with security info
+                        security_element = CodeElement(
+                            name=element.name,
+                            type=element.type,
+                            line_start=element.line_start,
+                            line_end=element.line_end,
+                            docstring=f"SECURITY: {description}",
+                            signature=element.signature,
+                            decorators=element.decorators,
+                            imports=element.imports,
+                            calls=element.calls,
+                            parent=element.parent
+                        )
+                        results.append(security_element)
         
         return results
     
