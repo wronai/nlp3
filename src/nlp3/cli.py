@@ -917,6 +917,8 @@ def filename(
                                             (next_line_stripped in ('error {', '{'))):
                                             # Combine the lines
                                             line_content = line_content + ' ' + next_line_stripped
+                                            # Skip the next line since we've already processed it
+                                            continue
                                     except StopIteration:
                                         pass  # No more lines
                                 
@@ -1167,6 +1169,8 @@ def content(
                                             (next_line_stripped in ('error {', '{'))):
                                             # Combine the lines
                                             line_content = line_content + ' ' + next_line_stripped
+                                            # Skip the next line since we've already processed it
+                                            continue
                                     except StopIteration:
                                         pass  # No more lines
                                 
@@ -2024,6 +2028,8 @@ def text(
                                             (next_line_stripped in ('error {', '{'))):
                                             # Combine the lines
                                             line_content = line_content + ' ' + next_line_stripped
+                                            # Skip the next line since we've already processed it
+                                            continue
                                     except StopIteration:
                                         pass  # No more lines
                                 

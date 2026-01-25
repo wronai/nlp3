@@ -366,6 +366,67 @@ nlp3 content "token" . --explain
 nlp3 filename "config" . --file-patterns "*.yml"
 
 # Wynik w YAML (domyślny)
+
+#### Multi-language Development
+
+```bash
+# Znajdź funkcje we wszystkich językach
+nlp3 function "validate" .                     # Python, JS, TS, Java, Go, Rust
+nlp3 function-name "main" .                      # Entry points
+nlp3 function-input "string" .                   # String parameters
+nlp3 function-output "bool" .                    # Boolean returns
+
+# JavaScript/TypeScript
+nlp3 function "async" . --file-patterns "*.js"  # Async functions
+nlp3 content "useState" . --file-patterns "*.tsx" # React hooks
+
+# Java
+nlp3 function "public static" . --file-patterns "*.java"  # Static methods
+nlp3 content "@Override" . --file-patterns "*.java"     # Annotations
+
+# Go
+nlp3 function "func.*Error" . --file-patterns "*.go"  # Error handling
+nlp3 content "defer" . --file-patterns "*.go"           # Defer statements
+
+# Rust
+nlp3 function "impl" . --file-patterns "*.rs"         # Implementations
+nlp3 content "Result<" . --file-patterns "*.rs"        # Error handling
+```
+
+#### AI & Machine Learning
+
+```bash
+# Znajdź kod AI/ML
+nlp3 content "import torch" . --limit 10
+nlp3 content "tensorflow" . --limit 10
+nlp3 content "sklearn" . --limit 10
+nlp3 function "predict" . --limit 15
+nlp3 function "train" . --limit 10
+
+# Deep Learning patterns
+nlp3 content "nn.Linear" . --limit 5
+nlp3 content "Conv2d" . --limit 5
+nlp3 content "BatchNorm" . --limit 5
+nlp3 function "forward" . --limit 10
+```
+
+#### Testing & Quality Assurance
+
+```bash
+# Znajdź testy
+nlp3 filename "test_" . --limit 20
+nlp3 content "assert" . --limit 30
+nlp3 function "test_" . --limit 15
+nlp3 content "unittest" . --limit 10
+
+# Test patterns
+nlp3 content "setUp" . --limit 10
+nlp3 content "tearDown" . --limit 10
+nlp3 content "@pytest" . --limit 15
+nlp3 content "describe(" . --file-patterns "*.js"  # Jest tests
+```
+
+#### Dependency Analysis
 nlp3 content "password" . --yaml
 ```
 
@@ -378,6 +439,67 @@ nlp3 content "FIXME" --limit 15
 nlp3 filename "test" . --file-patterns "*.py"
 
 # Wynik w YAML
+
+#### Multi-language Development
+
+```bash
+# Znajdź funkcje we wszystkich językach
+nlp3 function "validate" .                     # Python, JS, TS, Java, Go, Rust
+nlp3 function-name "main" .                      # Entry points
+nlp3 function-input "string" .                   # String parameters
+nlp3 function-output "bool" .                    # Boolean returns
+
+# JavaScript/TypeScript
+nlp3 function "async" . --file-patterns "*.js"  # Async functions
+nlp3 content "useState" . --file-patterns "*.tsx" # React hooks
+
+# Java
+nlp3 function "public static" . --file-patterns "*.java"  # Static methods
+nlp3 content "@Override" . --file-patterns "*.java"     # Annotations
+
+# Go
+nlp3 function "func.*Error" . --file-patterns "*.go"  # Error handling
+nlp3 content "defer" . --file-patterns "*.go"           # Defer statements
+
+# Rust
+nlp3 function "impl" . --file-patterns "*.rs"         # Implementations
+nlp3 content "Result<" . --file-patterns "*.rs"        # Error handling
+```
+
+#### AI & Machine Learning
+
+```bash
+# Znajdź kod AI/ML
+nlp3 content "import torch" . --limit 10
+nlp3 content "tensorflow" . --limit 10
+nlp3 content "sklearn" . --limit 10
+nlp3 function "predict" . --limit 15
+nlp3 function "train" . --limit 10
+
+# Deep Learning patterns
+nlp3 content "nn.Linear" . --limit 5
+nlp3 content "Conv2d" . --limit 5
+nlp3 content "BatchNorm" . --limit 5
+nlp3 function "forward" . --limit 10
+```
+
+#### Testing & Quality Assurance
+
+```bash
+# Znajdź testy
+nlp3 filename "test_" . --limit 20
+nlp3 content "assert" . --limit 30
+nlp3 function "test_" . --limit 15
+nlp3 content "unittest" . --limit 10
+
+# Test patterns
+nlp3 content "setUp" . --limit 10
+nlp3 content "tearDown" . --limit 10
+nlp3 content "@pytest" . --limit 15
+nlp3 content "describe(" . --file-patterns "*.js"  # Jest tests
+```
+
+#### Dependency Analysis
 nlp3 content "TODO" . --limit 10 --yaml
 ```
 

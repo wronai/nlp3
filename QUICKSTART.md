@@ -319,6 +319,90 @@ nlp3 content "TODO" . --limit 10 --yaml
 ```
 
 #### Analiza zależności
+
+#### AI & Machine Learning
+
+```bash
+# Znajdź kod AI/ML
+nlp3 content "import torch" . --limit 10 --explain
+nlp3 content "tensorflow" . --limit 10 --explain
+nlp3 content "sklearn" . --limit 10 --explain
+nlp3 function "predict" . --limit 15 --explain
+nlp3 function "train" . --limit 10 --explain
+
+# Deep Learning patterns
+nlp3 content "nn.Linear" . --limit 5 --explain
+nlp3 content "Conv2d" . --limit 5 --explain
+nlp3 content "BatchNorm" . --limit 5 --explain
+nlp3 function "forward" . --limit 10 --explain
+```
+
+#### Testing & Quality Assurance
+
+```bash
+# Znajdź testy (YAML + wyjaśnienia)
+nlp3 filename "test_" . --limit 20 --explain
+nlp3 content "assert" . --limit 30 --explain
+nlp3 function "test_" . --limit 15 --explain
+nlp3 content "unittest" . --limit 10 --explain
+
+# Test patterns
+nlp3 content "setUp" . --limit 10 --explain
+nlp3 content "tearDown" . --limit 10 --explain
+nlp3 content "@pytest" . --limit 15 --explain
+nlp3 content "describe(" . --file-patterns "*.js" --explain  # Jest tests
+```
+
+#### Multi-language Examples
+
+```bash
+# Python
+nlp3 function "def " . --limit 10 --explain
+nlp3 content "class " . --limit 10 --explain
+nlp3 content "import " . --limit 10 --explain
+
+# JavaScript/TypeScript
+nlp3 function "async" . --file-patterns "*.js" --explain
+nlp3 content "useState" . --file-patterns "*.tsx" --explain
+nlp3 content "export " . --file-patterns "*.js" --explain
+
+# Java
+nlp3 function "public static" . --file-patterns "*.java" --explain
+nlp3 content "@Override" . --file-patterns "*.java" --explain
+nlp3 content "class " . --file-patterns "*.java" --explain
+
+# Go
+nlp3 function "func.*Error" . --file-patterns "*.go" --explain
+nlp3 content "defer" . --file-patterns "*.go" --explain
+nlp3 content "package " . --file-patterns "*.go" --explain
+
+# Rust
+nlp3 function "impl" . --file-patterns "*.rs" --explain
+nlp3 content "Result<" . --file-patterns "*.rs" --explain
+nlp3 content "match " . --file-patterns "*.rs" --explain
+```
+
+#### Advanced Query Examples
+
+```bash
+# Complex queries with explanations
+nlp3 search "authentication system with JWT tokens" --explain
+nlp3 search "database connection pooling" --explain
+nlp3 search "REST API endpoints with validation" --explain
+
+# Performance optimization
+nlp3 content "cache" . --explain
+nlp3 content "async" . --explain
+nlp3 content "pool" . --explain
+
+# Security patterns
+nlp3 content "password" . --case-sensitive --explain
+nlp3 content "token" . --explain
+nlp3 content "hash" . --explain
+nlp3 content "encrypt" . --explain
+```
+
+#### Dependency Analysis
 ```bash
 # Znajdź importy zewnętrzne
 nlp3 content "import requests" . --explain     # YAML + wyjaśnienia
@@ -394,6 +478,90 @@ nlp3 function-name "validate" ./src
 nlp3 content "TODO" . --limit 20 --explain    # YAML + wyjaśnienia
 
 # Analiza zależności
+
+#### AI & Machine Learning
+
+```bash
+# Znajdź kod AI/ML
+nlp3 content "import torch" . --limit 10 --explain
+nlp3 content "tensorflow" . --limit 10 --explain
+nlp3 content "sklearn" . --limit 10 --explain
+nlp3 function "predict" . --limit 15 --explain
+nlp3 function "train" . --limit 10 --explain
+
+# Deep Learning patterns
+nlp3 content "nn.Linear" . --limit 5 --explain
+nlp3 content "Conv2d" . --limit 5 --explain
+nlp3 content "BatchNorm" . --limit 5 --explain
+nlp3 function "forward" . --limit 10 --explain
+```
+
+#### Testing & Quality Assurance
+
+```bash
+# Znajdź testy (YAML + wyjaśnienia)
+nlp3 filename "test_" . --limit 20 --explain
+nlp3 content "assert" . --limit 30 --explain
+nlp3 function "test_" . --limit 15 --explain
+nlp3 content "unittest" . --limit 10 --explain
+
+# Test patterns
+nlp3 content "setUp" . --limit 10 --explain
+nlp3 content "tearDown" . --limit 10 --explain
+nlp3 content "@pytest" . --limit 15 --explain
+nlp3 content "describe(" . --file-patterns "*.js" --explain  # Jest tests
+```
+
+#### Multi-language Examples
+
+```bash
+# Python
+nlp3 function "def " . --limit 10 --explain
+nlp3 content "class " . --limit 10 --explain
+nlp3 content "import " . --limit 10 --explain
+
+# JavaScript/TypeScript
+nlp3 function "async" . --file-patterns "*.js" --explain
+nlp3 content "useState" . --file-patterns "*.tsx" --explain
+nlp3 content "export " . --file-patterns "*.js" --explain
+
+# Java
+nlp3 function "public static" . --file-patterns "*.java" --explain
+nlp3 content "@Override" . --file-patterns "*.java" --explain
+nlp3 content "class " . --file-patterns "*.java" --explain
+
+# Go
+nlp3 function "func.*Error" . --file-patterns "*.go" --explain
+nlp3 content "defer" . --file-patterns "*.go" --explain
+nlp3 content "package " . --file-patterns "*.go" --explain
+
+# Rust
+nlp3 function "impl" . --file-patterns "*.rs" --explain
+nlp3 content "Result<" . --file-patterns "*.rs" --explain
+nlp3 content "match " . --file-patterns "*.rs" --explain
+```
+
+#### Advanced Query Examples
+
+```bash
+# Complex queries with explanations
+nlp3 search "authentication system with JWT tokens" --explain
+nlp3 search "database connection pooling" --explain
+nlp3 search "REST API endpoints with validation" --explain
+
+# Performance optimization
+nlp3 content "cache" . --explain
+nlp3 content "async" . --explain
+nlp3 content "pool" . --explain
+
+# Security patterns
+nlp3 content "password" . --case-sensitive --explain
+nlp3 content "token" . --explain
+nlp3 content "hash" . --explain
+nlp3 content "encrypt" . --explain
+```
+
+#### Dependency Analysis
 nlp3 content "import requests" . --explain     # YAML + wyjaśnienia
 nlp3 content "from flask" . --explain       # YAML + wyjaśnienia
 ```
