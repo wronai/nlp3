@@ -1,0 +1,139 @@
+version: '3.9'
+
+services:
+  # ===========================================
+  # Main API Tester Service
+  # ===========================================
+  api-tester:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: data-api-tester
+    volumes:
+      - ./results:/app/results
+      - ./schemas:/app/schemas:ro
+      - ./config:/app/config:ro
+    environment:
+      - TESTER_LOG_LEVEL=INFO
+      - TESTER_OUTPUT_FORMAT=json
+      - REST_API_URL=http://rest-mock:3000
+      - GRAPHQL_API_URL=http://graphql-mock:4000
+      - JSON_SERVER_URL=http://json-server:3001
+      - SOAP_API_URL=http://soap-mock:8080
+    depends_on:
+      - rest-mock
+      - graphql-mock
+      - json-server
+    networks:
+      - api-network
+    command: ["run", "--all"]
+
+  # ===========================================
+  # Mock API Services
+  # ===========================================
+  
+  # REST API Mock (Express.js)
+  rest-mock:
+    build:
+      context: ./mocks/rest
+      dockerfile: Dockerfile
+    container_name: rest-mock
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DELAY_MS=100
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - api-network
+
+  # GraphQL Mock (Apollo Server)
+  graphql-mock:
+    build:
+      context: ./mocks/graphql
+      dockerfile: Dockerfile
+    container_name: graphql-mock
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - api-network
+
+  # JSON Server (simple REST from JSON file)
+  json-server:
+    image: vimagick/json-server:latest
+    container_name: json-server
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./mocks/json-server/db.json:/data/db.json
+    command: --host 0.0.0.0 --delay 50
+    networks:
+      - api-network
+
+  # XML/SOAP Mock
+  soap-mock:
+    build:
+      context: ./mocks/soap
+      dockerfile: Dockerfile
+    container_name: soap-mock
+    ports:
+      - "8080:8080"
+    networks:
+      - api-network
+
+  # WebSocket Mock
+  websocket-mock:
+    build:
+      context: ./mocks/websocket
+      dockerfile: Dockerfile
+    container_name: websocket-mock
+    ports:
+      - "8765:8765"
+    networks:
+      - api-network
+
+  # ===========================================
+  # Infrastructure
+  # ===========================================
+  
+  # Redis for caching test results
+  redis:
+    image: redis:7-alpine
+    container_name: api-tester-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - api-network
+
+  # Result viewer (optional web UI)
+  result-viewer:
+    image: nginx:alpine
+    container_name: result-viewer
+    ports:
+      - "8888:80"
+    volumes:
+      - ./results:/usr/share/nginx/html:ro
+    depends_on:
+      - api-tester
+    networks:
+      - api-network
+
+networks:
+  api-network:
+    driver: bridge
+
+volumes:
+  redis-data:

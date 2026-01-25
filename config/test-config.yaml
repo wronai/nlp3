@@ -1,0 +1,281 @@
+# Data API Tester - Test Configuration
+# Defines APIs and endpoints to test with validation rules
+
+apis:
+  # ===========================================
+  # REST API Tests
+  # ===========================================
+  - type: rest
+    name: REST Mock API
+    base_url: ${REST_API_URL:-http://localhost:3000}
+    endpoints:
+      - name: Health Check
+        url: /health
+        method: GET
+        expected_status: 200
+        tags: [health, smoke]
+        validations:
+          - name: status_field
+            path: $.status
+            expected: healthy
+            type_check: string
+
+      - name: List Users
+        url: /api/users
+        method: GET
+        expected_status: 200
+        tags: [users, list]
+        validations:
+          - name: data_is_array
+            path: $.data
+            type_check: array
+          - name: has_meta
+            path: $.meta.total
+            type_check: integer
+            required: true
+
+      - name: Get Single User
+        url: /api/users/1
+        method: GET
+        expected_status: 200
+        tags: [users, detail]
+        validations:
+          - name: user_id
+            path: $.id
+            expected: 1
+          - name: has_name
+            path: $.name
+            type_check: string
+            required: true
+          - name: has_email
+            path: $.email
+            type_check: string
+            pattern: "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$"
+
+      - name: User Not Found
+        url: /api/users/999
+        method: GET
+        expected_status: 404
+        tags: [users, error]
+        validations:
+          - name: error_code
+            path: $.code
+            expected: USER_NOT_FOUND
+
+      - name: Filter Users by City
+        url: /api/users
+        method: GET
+        params:
+          city: Warszawa
+        expected_status: 200
+        tags: [users, filter]
+        validations:
+          - name: filtered_results
+            path: $.data
+            type_check: array
+
+      - name: Create User - Validation Error
+        url: /api/users
+        method: POST
+        body:
+          name: ""
+        expected_status: 400
+        tags: [users, validation, error]
+        validations:
+          - name: validation_error
+            path: $.code
+            expected: VALIDATION_ERROR
+
+      - name: List Products
+        url: /api/products
+        method: GET
+        expected_status: 200
+        tags: [products, list]
+        validations:
+          - name: products_array
+            path: $.data
+            type_check: array
+          - name: product_has_price
+            path: $.data[0].price
+            type_check: number
+
+      - name: Products In Stock
+        url: /api/products
+        method: GET
+        params:
+          inStock: "true"
+        expected_status: 200
+        tags: [products, filter]
+        validations:
+          - name: all_in_stock
+            path: $.data
+            type_check: array
+
+      - name: List Orders
+        url: /api/orders
+        method: GET
+        expected_status: 200
+        tags: [orders, list]
+        validations:
+          - name: orders_array
+            path: $.data
+            type_check: array
+          - name: order_has_status
+            path: $.data[0].status
+            type_check: string
+
+  # ===========================================
+  # GraphQL API Tests
+  # ===========================================
+  - type: graphql
+    name: GraphQL Mock API
+    base_url: ${GRAPHQL_API_URL:-http://localhost:4000}
+    endpoints:
+      - name: GraphQL Users Query
+        url: /graphql
+        tags: [graphql, users]
+        body:
+          query: |
+            query {
+              users {
+                id
+                name
+                email
+              }
+            }
+        validations:
+          - name: users_returned
+            path: $.users
+            type_check: array
+          - name: first_user_has_id
+            path: $.users[0].id
+            type_check: string
+
+      - name: GraphQL User by ID
+        url: /graphql
+        tags: [graphql, users, detail]
+        body:
+          query: |
+            query GetUser($id: ID!) {
+              user(id: $id) {
+                id
+                name
+                email
+                role
+              }
+            }
+          variables:
+            id: "1"
+        validations:
+          - name: user_found
+            path: $.user
+            type_check: object
+          - name: user_has_role
+            path: $.user.role
+            type_check: string
+
+      - name: GraphQL Posts Query
+        url: /graphql
+        tags: [graphql, posts]
+        body:
+          query: |
+            query {
+              posts(published: true) {
+                id
+                title
+                author {
+                  name
+                }
+              }
+            }
+        validations:
+          - name: posts_returned
+            path: $.posts
+            type_check: array
+
+      - name: GraphQL Stats
+        url: /graphql
+        tags: [graphql, stats]
+        body:
+          query: |
+            query {
+              stats {
+                totalUsers
+                totalPosts
+                publishedPosts
+              }
+            }
+        validations:
+          - name: has_stats
+            path: $.stats.totalUsers
+            type_check: integer
+
+      - name: GraphQL Mutation - Create User
+        url: /graphql
+        tags: [graphql, mutation]
+        body:
+          query: |
+            mutation CreateUser($input: CreateUserInput!) {
+              createUser(input: $input) {
+                id
+                name
+                email
+              }
+            }
+          variables:
+            input:
+              name: "Test User"
+              email: "test@example.com"
+              city: "Test City"
+        validations:
+          - name: user_created
+            path: $.createUser.name
+            expected: "Test User"
+
+  # ===========================================
+  # JSON Server Tests
+  # ===========================================
+  - type: rest
+    name: JSON Server
+    base_url: ${JSON_SERVER_URL:-http://localhost:3001}
+    endpoints:
+      - name: JSON Server Users
+        url: /users
+        method: GET
+        expected_status: 200
+        tags: [json-server, users]
+        validations:
+          - name: is_array
+            path: $
+            type_check: array
+
+      - name: JSON Server Posts
+        url: /posts
+        method: GET
+        expected_status: 200
+        tags: [json-server, posts]
+        validations:
+          - name: has_posts
+            path: $
+            type_check: array
+            min_length: 1
+
+      - name: JSON Server Profile
+        url: /profile
+        method: GET
+        expected_status: 200
+        tags: [json-server, profile]
+        validations:
+          - name: profile_name
+            path: $.name
+            type_check: string
+
+# ===========================================
+# Global Settings
+# ===========================================
+settings:
+  timeout: 30
+  retry_count: 2
+  parallel_execution: true
+  output_format: json
+  verbose: false

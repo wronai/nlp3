@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/user.json",
+  "title": "User",
+  "description": "User object schema",
+  "type": "object",
+  "required": ["id", "name", "email"],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "Unique user identifier",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "description": "User's full name",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "email": {
+      "type": "string",
+      "description": "User's email address",
+      "format": "email"
+    },
+    "city": {
+      "type": "string",
+      "description": "User's city"
+    },
+    "active": {
+      "type": "boolean",
+      "description": "Whether user is active",
+      "default": true
+    },
+    "role": {
+      "type": "string",
+      "enum": ["ADMIN", "USER", "GUEST"],
+      "default": "USER"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
