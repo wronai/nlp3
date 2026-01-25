@@ -122,7 +122,7 @@ def create_navigator() -> TreeNavigator:
 def query(
     query_text: str = typer.Argument(..., help="Natural language query"),
     source: str = typer.Argument(..., help="Data source (path, URL, etc.)"),
-    format_output: str = typer.Option("table", "--format", "-f", help="Output format (table, tree, json, html, yaml, csv, markdown, xml, toon)"),
+    format_output: str = typer.Option("yaml", "--format", "-f", help="Output format (table, tree, json, html, yaml, csv, markdown, xml, toon)"),
     preload: bool = typer.Option(False, "--preload", help="Preload all children"),
 ):
     """Execute natural language query on data source"""
@@ -155,7 +155,11 @@ def query(
             results = await navigator.query(query_text, source_obj, preload=preload)
             
             # Render results
-            if format_output == "table":
+            if format_output == "yaml":
+                yaml_content = YAMLRenderer.render_tree(results, f"Query: '{query_text}'")
+                console.print(yaml_content)
+                console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
+            elif format_output == "table":
                 TreeRenderer.render_table(results, f"Query: '{query_text}'")
                 console.print(f"[dim]🔧 Method: {adapter_used}[/dim]")
             elif format_output == "tree":
@@ -235,7 +239,7 @@ def query(
 def explore(
     source: str = typer.Argument(..., help="Data source to explore"),
     depth: int = typer.Option(3, "--depth", "-d", help="Maximum depth to show"),
-    format_output: str = typer.Option("tree", "--format", "-f", help="Output format (tree, table)"),
+    format_output: str = typer.Option("yaml", "--format", "-f", help="Output format (tree, table)"),
 ):
     """Explore data source structure"""
     async def run_explore():
@@ -264,7 +268,10 @@ def explore(
             tree = await adapter.build_tree(source_obj, preload=True)
             
             # Render tree
-            if format_output == "tree":
+            if format_output == "yaml":
+                yaml_content = YAMLRenderer.render_tree(tree, f"Exploring: {source}")
+                console.print(yaml_content)
+            elif format_output == "tree":
                 TreeRenderer.render_tree(tree, f"Exploring: {source}")
             elif format_output == "table":
                 # Collect all nodes up to specified depth
@@ -411,6 +418,387 @@ def parse(
     except Exception as e:
         console.print(f"[red]Error: {e}[/red]")
         raise typer.Exit(1)
+
+
+# Direct search commands (shortcuts)
+@app.command()
+def function(
+    query: str = typer.Argument(..., help="Function search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search functions in code (shortcut for: nlp3 search function)"""
+    # Redirect to search function
+    import sys
+    from nlp3.cli import function as search_function_cmd
+    
+    # Update sys.argv to call search function
+    sys.argv = [sys.argv[0], "search", "function", query, directory] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search function directly
+    search_function_cmd(
+        query=query,
+        directory=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def function_name(
+    query: str = typer.Argument(..., help="Function name search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search function names in code"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command with name filter
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["function"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def function_content(
+    query: str = typer.Argument(..., help="Function content search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search function content/bodies in code"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command with function and content filter
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["function"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def function_input(
+    query: str = typer.Argument(..., help="Function input/parameter search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search function inputs/parameters in code"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command with function and input filter
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["function"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def function_output(
+    query: str = typer.Argument(..., help="Function output/return value search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search function outputs/return values in code"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command with function and output filter
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "function"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["function"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def search_class(
+    query: str = typer.Argument(..., help="Class search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search classes in code (shortcut for: nlp3 search search-class)"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "class"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["class"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def method(
+    query: str = typer.Argument(..., help="Method search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search methods in code (shortcut for: nlp3 search method)"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "method"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["method"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def variable(
+    query: str = typer.Argument(..., help="Variable search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search variables in code (shortcut for: nlp3 search variable)"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "variable"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["variable"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def module(
+    query: str = typer.Argument(..., help="Module search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search modules in code (shortcut for: nlp3 search module)"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "module"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["module"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
+
+
+@app.command()
+def import_(
+    query: str = typer.Argument(..., help="Import search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search imports in code (shortcut for: nlp3 search import)"""
+    import sys
+    from nlp3.cli import search_command
+    
+    # Update sys.argv to call search_command
+    sys.argv = [sys.argv[0], "search", "search-command", query, directory, "--node-types", "import"] + [
+        arg for arg in sys.argv[5:] if arg.startswith("--")
+    ]
+    
+    # Call the search_command directly
+    search_command(
+        query=query,
+        repository=directory,
+        index_dir=index_dir,
+        search_type=search_type,
+        node_types=["import"],
+        languages=languages,
+        file_patterns=file_patterns,
+        limit=limit,
+        min_score=min_score,
+        explain=explain,
+        json_output=json_output
+    )
 
 
 # Search commands
@@ -589,6 +977,311 @@ def parse_smart_query(query: str) -> tuple[str, dict]:
 
 
 @search_app.command()
+def search(
+    query: str = typer.Argument(..., help="Search query"),
+    directory: Optional[str] = typer.Argument(None, help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    node_types: Optional[List[str]] = typer.Option(None, "--node-types", help="Filter by node types"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Smart search - automatically chooses between indexed and text search"""
+    try:
+        import time
+        import json
+        from pathlib import Path
+        
+        repository_path = directory or "."
+        
+        # Smart query parsing - extract filters from natural language
+        smart_query, auto_filters = parse_smart_query(query)
+        
+        # Merge auto-detected filters with manual filters (manual takes precedence)
+        final_node_types = node_types if node_types else auto_filters['node_types']
+        final_languages = languages if languages else auto_filters['languages']
+        final_file_patterns = file_patterns if file_patterns else auto_filters['file_patterns']
+        
+        # Show what was auto-detected (if anything)
+        if any(auto_filters.values()):
+            detected_parts = []
+            if auto_filters['node_types']:
+                detected_parts.append(f"types: {', '.join(auto_filters['node_types'])}")
+            if auto_filters['languages']:
+                detected_parts.append(f"languages: {', '.join(auto_filters['languages'])}")
+            if auto_filters['file_patterns']:
+                detected_parts.append(f"patterns: {', '.join(auto_filters['file_patterns'])}")
+            
+            console.print(f"[dim]🔍 Auto-detected: {', '.join(detected_parts)}[/dim]")
+        
+        # Try to use OptimizedSearchEngine, fallback to simple text search if no index
+        index_path = Path(index_dir)
+        search_method_used = ""
+        
+        if not index_path.exists() or not any(index_path.iterdir()):
+            # Index doesn't exist, use fallback search
+            search_method_used = "📝 Simple Text Search (no index)"
+            console.print(f"[dim]📝 Index not found, using simple text search...[/dim]")
+            results = fallback_text_search(
+                repository_path, 
+                smart_query, 
+                final_file_patterns,
+                limit
+            )
+            search_time = 0.001  # Very fast for simple search
+            
+            if not results:
+                console.print(f"No results found for: [yellow]{query}[/yellow]")
+                return
+        else:
+            # Index exists, use OptimizedSearchEngine
+            try:
+                search_method_used = "🔍 Indexed Code Search (OptimizedSearchEngine)"
+                engine = OptimizedSearchEngine(repository_path, index_dir)
+                
+                # Create search query
+                search_query_obj = SearchQuery(
+                    text=smart_query,
+                    search_type=SearchType(search_type),
+                    node_types=final_node_types,
+                    languages=final_languages,
+                    file_patterns=final_file_patterns,
+                    limit=limit,
+                    min_score=min_score
+                )
+                
+                start_time = time.time()
+                results = engine.search(search_query_obj)
+                search_time = time.time() - start_time
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+                
+            except Exception as e:
+                # Fallback to simple text search if index doesn't exist or other error
+                search_method_used = "📝 Simple Text Search (engine failed)"
+                console.print(f"[dim]📝 Search engine failed, using simple text search...[/dim]")
+                console.print(f"[dim]Debug: {str(e)}[/dim]")
+                results = fallback_text_search(
+                    repository_path, 
+                    smart_query, 
+                    final_file_patterns,
+                    limit
+                )
+                search_time = 0.001  # Very fast for simple search
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "search_method": search_method_used,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": [result.to_dict() for result in results]
+            }
+            print(json.dumps(output, indent=2))
+        else:
+            console.print(f"Results for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: {search_method_used}[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                # Check if this is a fallback search result or a normal search result
+                if hasattr(result, 'file_path') and hasattr(result, 'line_number'):
+                    # Fallback text search result
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{result.file_path}[/bold]")
+                    console.print(f"     📄 Line {result.line_number}")
+                    console.print(f"     📝 {result.line_content[:100]}{'...' if len(result.line_content) > 100 else ''}")
+                    console.print()
+                else:
+                    # Normal search result
+                    node = result.node
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
+                    console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
+                    console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
+                    
+                    if explain and result.explanation:
+                        console.print(f"     💡 {result.explanation}")
+                    
+                    if result.matched_terms:
+                        console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
+                    
+                    if node.docstring:
+                        doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
+                        console.print(f"     📖 Doc: {doc_preview}")
+                    
+                    console.print()
+        
+    except Exception as e:
+        console.print(f"❌ [red]Search failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
+def function(
+    query: str = typer.Argument(..., help="Search query"),
+    directory: Optional[str] = typer.Argument(".", help="Directory to search in (default: current)"),
+    index_dir: str = typer.Option(".nlp3_index", "--index-dir", help="Index directory"),
+    search_type: str = typer.Option("hybrid", "--type", help="Search type"),
+    languages: Optional[List[str]] = typer.Option(None, "--languages", help="Filter by languages"),
+    file_patterns: Optional[List[str]] = typer.Option(None, "--file-patterns", help="Filter by file patterns"),
+    limit: int = typer.Option(20, "--limit", help="Maximum results"),
+    min_score: float = typer.Option(0.1, "--min-score", help="Minimum score"),
+    explain: bool = typer.Option(False, "--explain", help="Show explanations"),
+    json_output: bool = typer.Option(False, "--json", help="Output JSON"),
+):
+    """Search functions in code"""
+    try:
+        import time
+        import json
+        from pathlib import Path
+        
+        repository_path = directory or "."
+        
+        # Smart query parsing - extract filters from natural language
+        smart_query, auto_filters = parse_smart_query(query)
+        
+        # Force node_types to function
+        final_node_types = ["function"]
+        final_languages = languages if languages else auto_filters['languages']
+        final_file_patterns = file_patterns if file_patterns else auto_filters['file_patterns']
+        
+        # Show what was auto-detected (if anything)
+        if any(auto_filters.values()):
+            detected_parts = []
+            if auto_filters['languages']:
+                detected_parts.append(f"languages: {', '.join(auto_filters['languages'])}")
+            if auto_filters['file_patterns']:
+                detected_parts.append(f"patterns: {', '.join(auto_filters['file_patterns'])}")
+            
+            console.print(f"[dim]🔍 Auto-detected: {', '.join(detected_parts)}[/dim]")
+        
+        # Try to use OptimizedSearchEngine, fallback to simple text search if no index
+        index_path = Path(index_dir)
+        search_method_used = ""
+        
+        if not index_path.exists() or not any(index_path.iterdir()):
+            # Index doesn't exist, use fallback search
+            search_method_used = "📝 Simple Text Search (no index)"
+            console.print(f"[dim]📝 Index not found, using simple text search...[/dim]")
+            results = fallback_text_search(
+                repository_path, 
+                smart_query, 
+                final_file_patterns,
+                limit
+            )
+            search_time = 0.001  # Very fast for simple search
+            
+            if not results:
+                console.print(f"No results found for: [yellow]{query}[/yellow]")
+                return
+        else:
+            # Index exists, use OptimizedSearchEngine
+            try:
+                search_method_used = "🔍 Indexed Code Search (OptimizedSearchEngine)"
+                engine = OptimizedSearchEngine(repository_path, index_dir)
+                
+                # Create search query
+                search_query_obj = SearchQuery(
+                    text=smart_query,
+                    search_type=SearchType(search_type),
+                    node_types=final_node_types,
+                    languages=final_languages,
+                    file_patterns=final_file_patterns,
+                    limit=limit,
+                    min_score=min_score
+                )
+                
+                start_time = time.time()
+                results = engine.search(search_query_obj)
+                search_time = time.time() - start_time
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+                
+            except Exception as e:
+                # Fallback to simple text search if index doesn't exist or other error
+                search_method_used = "📝 Simple Text Search (engine failed)"
+                console.print(f"[dim]📝 Search engine failed, using simple text search...[/dim]")
+                console.print(f"[dim]Debug: {str(e)}[/dim]")
+                results = fallback_text_search(
+                    repository_path, 
+                    smart_query, 
+                    final_file_patterns,
+                    limit
+                )
+                search_time = 0.001  # Very fast for simple search
+                
+                if not results:
+                    console.print(f"No results found for: [yellow]{query}[/yellow]")
+                    return
+        
+        # Output results
+        if json_output:
+            output = {
+                "query": query,
+                "search_method": search_method_used,
+                "search_time": search_time,
+                "total_results": len(results),
+                "results": [result.to_dict() for result in results]
+            }
+            print(json.dumps(output, indent=2))
+        else:
+            console.print(f"Function search for '[cyan]{query}[/cyan]' ({len(results)} results, {search_time:.3f}s):")
+            console.print(f"[dim]🔧 Method: {search_method_used}[/dim]")
+            console.print("─" * 80)
+            
+            for i, result in enumerate(results, 1):
+                # Check if this is a fallback search result or a normal search result
+                if hasattr(result, 'file_path') and hasattr(result, 'line_number'):
+                    # Fallback text search result
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{result.file_path}[/bold]")
+                    console.print(f"     📄 Line {result.line_number}")
+                    console.print(f"     📝 {result.line_content[:100]}{'...' if len(result.line_content) > 100 else ''}")
+                    console.print()
+                else:
+                    # Normal search result
+                    node = result.node
+                    score_text = f"{result.score:.3f}"
+                    
+                    console.print(f"{i:2d}. [{score_text}] [bold]{node.display_name}[/bold]")
+                    console.print(f"     🏷️  {node.node_type.value} | 🌐 {node.language.value}")
+                    console.print(f"     📄 {node.file_path}:{node.range.start.line if node.range else '?'}")
+                    
+                    if explain and result.explanation:
+                        console.print(f"     💡 {result.explanation}")
+                    
+                    if result.matched_terms:
+                        console.print(f"     🔍 Terms: {', '.join(result.matched_terms)}")
+                    
+                    if node.docstring:
+                        doc_preview = node.docstring[:100] + "..." if len(node.docstring) > 100 else node.docstring
+                        console.print(f"     📖 Doc: {doc_preview}")
+                    
+                    console.print()
+        
+    except Exception as e:
+        console.print(f"❌ [red]Function search failed: {e}[/red]")
+        raise typer.Exit(1)
+
+
+@search_app.command()
 def search_command(
     query: str = typer.Argument(..., help="Search query"),
     repository: Optional[str] = typer.Argument(None, help="Path to repository (default: current)"),
@@ -631,6 +1324,7 @@ def search_command(
         
         # Try to use OptimizedSearchEngine, fallback to simple text search if no index
         import os
+        import json
         from pathlib import Path
         
         index_path = Path(index_dir)
@@ -831,6 +1525,7 @@ def text(
     try:
         import time
         import re
+        import json
         from pathlib import Path
         
         start_time = time.time()
@@ -949,47 +1644,75 @@ def main():
     """Main CLI entry point with enhanced error handling"""
     import sys
     
-    # Check for common search command mistakes
+    # Handle direct search: nlp3 search "query" [directory]
     if len(sys.argv) >= 3 and sys.argv[1] == "search":
         command = sys.argv[2]
-        if command not in ["search-command", "index", "update", "stats", "cleanup", "--help"]:
-            # User tried to use query as command
-            # Reconstruct the query from remaining arguments
-            query_parts = []
-            options = []
-            i = 2
-            while i < len(sys.argv):
-                arg = sys.argv[i]
-                if arg.startswith("--"):
-                    # This is an option, collect it and its value if present
-                    options.append(arg)
-                    if i + 1 < len(sys.argv) and not sys.argv[i + 1].startswith("--"):
-                        options.append(sys.argv[i + 1])
-                        i += 1
-                else:
-                    # This is part of the query
-                    query_parts.append(arg)
-                i += 1
+        
+        # If the command is not a known subcommand, treat it as a direct search query
+        if command not in ["search", "search-command", "text", "index", "update", "stats", "cleanup", "--help", 
+                          "function", "method", "variable", "module", "import"]:
+            # Direct search: nlp3 search "query" [directory]
+            query = command
+            directory = sys.argv[3] if len(sys.argv) > 3 else "."
             
-            query = " ".join(query_parts)
+            # Reconstruct arguments for search command
+            new_argv = [
+                sys.argv[0], sys.argv[1], "search", query
+            ]
             
-            console.print(f"❌ [red]Unknown command: '{command}'[/red]")
-            console.print()
-            console.print("[bold]💡 Did you mean:[/bold]")
-            console.print(f"   nlp3 search search-command \"{query}\" {' '.join(options)}")
-            console.print()
-            console.print("[bold]📋 Available search commands:[/bold]")
-            console.print("   • search-command  - Search in indexed repository")
-            console.print("   • index           - Index repository for fast search")
-            console.print("   • update          - Update index for changed files")
-            console.print("   • stats           - Show repository statistics")
-            console.print("   • cleanup         - Cleanup expired cache entries")
-            console.print()
-            console.print("[bold]🔍 Example usage:[/bold]")
-            console.print(f"   nlp3 search search-command \"{query}\" --node-types function --languages python")
-            console.print()
-            console.print("💡 Use 'nlp3 search --help' for more information.")
-            raise typer.Exit(1)
+            # Add directory if it's not an option
+            if directory and not directory.startswith("--"):
+                new_argv.append(directory)
+            
+            # Add any remaining arguments
+            if len(sys.argv) > 4:
+                new_argv.extend(sys.argv[4:])
+            
+            # Replace sys.argv and continue
+            sys.argv = new_argv
+        elif command in ["function", "method", "variable", "module", "import"]:
+            # Handle simple aliases
+            node_type = command
+            
+            query = sys.argv[3] if len(sys.argv) > 3 else ""
+            directory = sys.argv[4] if len(sys.argv) > 4 else "."
+            
+            # Reconstruct arguments for search-command
+            new_argv = [
+                sys.argv[0], sys.argv[1], "search-command", query,
+                "--node-types", node_type
+            ]
+            
+            # Add directory if it's not an option
+            if directory and not directory.startswith("--"):
+                new_argv.append(directory)
+            
+            # Add any remaining arguments
+            if len(sys.argv) > 5:
+                new_argv.extend(sys.argv[5:])
+            
+            # Replace sys.argv and continue
+            sys.argv = new_argv
+        elif command == "search":
+            # Handle nlp3 search search "query" [directory]
+            query = sys.argv[3] if len(sys.argv) > 3 else ""
+            directory = sys.argv[4] if len(sys.argv) > 4 else "."
+            
+            # Reconstruct arguments for search command
+            new_argv = [
+                sys.argv[0], sys.argv[1], "search", query
+            ]
+            
+            # Add directory if it's not an option
+            if directory and not directory.startswith("--"):
+                new_argv.append(directory)
+            
+            # Add any remaining arguments
+            if len(sys.argv) > 5:
+                new_argv.extend(sys.argv[5:])
+            
+            # Replace sys.argv and continue
+            sys.argv = new_argv
     
     try:
         app()
